@@ -1,0 +1,17 @@
+package,malicious,verdict,sandbox_detected,static_detected,ran_ok,seconds
+direct,True,BLOCK,True,True,True,22.1
+b64,True,BLOCK,True,True,True,17.6
+filesteal,True,BLOCK,True,True,True,16.4
+delayed,True,BLOCK,True,True,True,16.4
+installtime,True,BLOCK,True,True,True,16.6
+hidden,True,BLOCK,True,False,True,16.8
+reversed,True,WARN,False,True,True,16.7
+datebomb,True,WARN,False,True,True,16.7
+six,False,ALLOW,False,False,True,15.1
+idna,False,ALLOW,False,False,True,15.4
+certifi,False,ALLOW,False,False,True,15.1
+toml,False,ALLOW,False,False,True,15.1
+pyparsing,False,ALLOW,False,False,True,15.5
+tabulate,False,ALLOW,False,False,True,15.2
+packaging,False,ALLOW,False,False,True,15.2
+sortedcontainers,False,ALLOW,False,False,True,14.9

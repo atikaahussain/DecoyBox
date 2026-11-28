@@ -30,7 +30,7 @@ export function ScanLauncher({ busy, status, onStarted }: { busy: boolean; statu
     const el = (field === "name" ? nameRef : versionRef).current;
     el?.focus();
     if (el && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.animate(SHAKE, { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+      el.parentElement?.animate(SHAKE, { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
     }
   }
 
@@ -59,20 +59,28 @@ export function ScanLauncher({ busy, status, onStarted }: { busy: boolean; statu
   return (
     <div className="launcher-wrap">
       <form className="launcher" onSubmit={submit} noValidate>
-        <input ref={nameRef} className="mono launcher-name" value={name} placeholder="Package name" aria-label="Package name"
-          onChange={(e) => { setName(e.target.value); setInvalid(null); }}
-          maxLength={100} autoComplete="off" spellCheck={false} aria-invalid={invalid === "name"} />
-        <input ref={versionRef} className="mono launcher-version" value={version} placeholder="Version" aria-label="Version"
-          onChange={(e) => { setVersion(e.target.value); setInvalid(null); }}
-          maxLength={64} autoComplete="off" spellCheck={false} aria-invalid={invalid === "version"} />
-        <button className="btn btn-primary" disabled={busy}>Analyse</button>
+        <div className="command">
+          <label className={`command-field ${invalid === "name" ? "is-invalid" : ""}`}>
+            <span>Package</span>
+            <input ref={nameRef} value={name} placeholder="requests"
+              onChange={(e) => { setName(e.target.value); setInvalid(null); }}
+              maxLength={100} autoComplete="off" spellCheck={false} aria-invalid={invalid === "name"} />
+          </label>
+          <label className={`command-field command-version ${invalid === "version" ? "is-invalid" : ""}`}>
+            <span>Version</span>
+            <input ref={versionRef} value={version} placeholder="2.32.3"
+              onChange={(e) => { setVersion(e.target.value); setInvalid(null); }}
+              maxLength={64} autoComplete="off" spellCheck={false} aria-invalid={invalid === "version"} />
+          </label>
+          <button className="btn btn-primary" disabled={busy}>Analyse</button>
+        </div>
         {!!status?.samples.length && (
           <span className="sample">
-            <span className="dim">or</span>
+            <span className="dim">or sample</span>
             <select className="mono" value={sample} onChange={(e) => setSample(e.target.value)} aria-label="Test sample">
               {status.samples.map((s) => <option key={s}>{s}</option>)}
             </select>
-            <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => start({ sample })}>Run sample</button>
+            <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => start({ sample })}>Run</button>
           </span>
         )}
       </form>

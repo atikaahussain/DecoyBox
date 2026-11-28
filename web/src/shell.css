@@ -6,9 +6,8 @@
 .slider { position: relative; isolation: isolate; }
 .slider::before {
   content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
-  background: var(--surface-2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-
-  clip-path: inset(var(--y, 0) calc(100% - var(--x, 0px) - var(--w, 0px)) calc(100% - var(--y, 0px) - var(--h, 0px)) var(--x, 0) round 7px);
+  background: var(--select-grad);
+  clip-path: inset(var(--y, 0) calc(100% - var(--x, 0px) - var(--w, 0px)) calc(100% - var(--y, 0px) - var(--h, 0px)) var(--x, 0) round 6px);
 }
 .slider[data-ready]::before { transition: clip-path 0.24s var(--ease); }
 
@@ -39,7 +38,7 @@
 .search:focus-within { border-color: var(--cyan); color: var(--text-2); box-shadow: 0 0 0 3px var(--cyan-ring); }
 .search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; box-shadow: none; font-size: 12px; }
 .search input:focus-visible { box-shadow: none; }
-kbd { font: 11px/16px var(--mono); padding: 0 5px; border-radius: 4px; border: 1px solid var(--line-strong); color: var(--text-3); }
+kbd { font: 600 11px/16px var(--sans); padding: 0 5px; border-radius: 4px; border: 1px solid var(--line-strong); color: var(--text-3); }
 .topbar-running { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--cyan); text-decoration: none; white-space: nowrap; }
 .sandbox { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); white-space: nowrap; }
 .sandbox-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
@@ -63,9 +62,9 @@ kbd { font: 11px/16px var(--mono); padding: 0 5px; border-radius: 4px; border: 1
 }
 .btn:active:not(:disabled) { transform: scale(0.97); }
 .btn:disabled { cursor: not-allowed; }
-.btn-primary { background: var(--cyan); color: #031417; border: 1px solid var(--cyan); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
-.btn-primary:hover:not(:disabled) { background: var(--cyan-hover); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 0 3px var(--cyan-ring); }
-.btn-primary:active:not(:disabled) { background: var(--cyan-press); }
+.btn-primary { background: var(--accent-grad); color: #04191b; border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(79, 209, 217, 0.18); }
+.btn-primary:hover:not(:disabled) { background: var(--accent-grad-hover); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(79, 209, 217, 0.26); }
+.btn-primary:active:not(:disabled) { background: linear-gradient(180deg, #3bbcc5 0%, #2c9ea6 100%); }
 .btn-primary:disabled { background: #1d4448; border-color: #1d4448; color: var(--text-3); }
 .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
 .btn-secondary:hover:not(:disabled) { background: var(--surface-2); border-color: rgba(170, 190, 220, 0.3); }
@@ -118,10 +117,10 @@ input[aria-invalid="true"] { border-color: var(--amber); }
 .command-field span { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); transition: color var(--fast) var(--ease); }
 .command-field:focus-within span { color: var(--cyan); }
 .command-field.is-invalid span { color: var(--amber); }
-.command-field input { height: 20px; padding: 0; border: 0; background: none; box-shadow: none; font: 13px var(--mono); }
+.command-field input { height: 20px; padding: 0; border: 0; background: none; box-shadow: none; font-size: 13px; font-weight: 500; color: var(--ident); }
 .command-field input::placeholder { font-family: var(--sans); color: var(--text-3); }
 .command-field input:focus-visible { box-shadow: none; }
-.command-field select { height: 20px; padding: 0; border: 0; background: none; box-shadow: none; font: 13px var(--mono); cursor: pointer; }
+.command-field select { height: 20px; padding: 0; border: 0; background: none; box-shadow: none; font-size: 13px; font-weight: 500; color: var(--ident); cursor: pointer; }
 .command-field select:focus-visible { box-shadow: none; }
 .command-sample { width: 132px; }
 .command option { background: var(--surface); }

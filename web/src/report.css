@@ -53,7 +53,7 @@ a.run-result:active .btn-primary { background: var(--cyan-press); transform: sca
 }
 .back:hover { color: var(--cyan); background: rgba(61, 214, 224, 0.06); }
 .report-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
-h1.pkg { font: 400 22px var(--mono); margin: 0 0 12px; word-break: break-all; }
+h1.pkg { font-size: 22px; font-weight: 500; margin: 0 0 12px; word-break: break-all; }
 .meta { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; }
 .meta dt { font-size: 10.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); }
 .meta dd { margin: 3px 0 0; font-size: 12.5px; font-weight: 500; }
@@ -98,7 +98,7 @@ h1.pkg { font: 400 22px var(--mono); margin: 0 0 12px; word-break: break-all; }
 .code {
   margin: 0; padding: 10px 12px; max-height: 240px; overflow: auto; overscroll-behavior: contain;
   background: rgba(0, 0, 0, 0.3); border-radius: var(--radius);
-  font: 12px/1.6 var(--mono); white-space: pre-wrap; word-break: break-all;
+  font-size: 12px; line-height: 1.6; color: var(--ident); white-space: pre-wrap; word-break: break-all;
 }
 .kv { border-collapse: collapse; font-size: 12px; }
 .kv th { text-align: left; font-weight: 400; color: var(--text-2); padding: 3px 20px 3px 0; vertical-align: top; white-space: nowrap; }

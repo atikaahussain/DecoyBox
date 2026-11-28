@@ -1,6 +1,6 @@
 /* Design tokens and the base of every page. */
 /* Colours: slate-blue surfaces, cyan for anything live, red / amber / green only for verdicts. */
-/* Type: Manrope at light weights, IBM Plex Mono for technical values, small caps for labels. */
+/* Type: Manrope only; identifiers get a cyan-white tint and medium weight instead of a second font. */
 /* The faint wireframe globe and dot grid behind the pages are fixed while you scroll. */
 /* All keyframes live here; the reduced-motion switch is in responsive.css so it wins. */
 :root {
@@ -28,7 +28,10 @@
   --fast: 0.14s;
   --shadow: 0 1px 1px rgba(0, 0, 0, 0.16), 0 2px 4px rgba(0, 0, 0, 0.16), 0 6px 12px rgba(0, 0, 0, 0.16), 0 12px 24px rgba(0, 0, 0, 0.12);
   --sans: "Manrope Variable", "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --ident: #d3eef0;
+  --accent-grad: linear-gradient(180deg, #74e1e7 0%, #3bbcc5 100%);
+  --accent-grad-hover: linear-gradient(180deg, #8ae8ed 0%, #47c7cf 100%);
+  --select-grad: linear-gradient(180deg, rgba(79, 209, 217, 0.26) 0%, rgba(79, 209, 217, 0.08) 100%);
   color-scheme: dark;
 }
 
@@ -69,7 +72,7 @@ h3 { font-size: 12px; font-weight: 600; color: var(--text-2); margin: 16px 0 6px
 .panel-sub { margin: 4px 0 0; font-size: 12px; color: var(--text-3); }
 .panel-link { font-size: 12px; font-weight: 500; color: var(--text-2); text-decoration: none; transition: color var(--fast) var(--ease); }
 .panel-link:hover { color: var(--text); }
-.mono { font-family: var(--mono); font-size: 0.93em; }
+.ident { font-weight: 500; color: var(--ident); letter-spacing: 0.01em; }
 .dim { color: var(--text-2); }
 .strong { font-weight: 600; }
 .note { margin: 0; font-size: 12px; color: var(--text-2); }

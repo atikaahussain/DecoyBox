@@ -89,11 +89,11 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(path, { ...init, headers: { "Content-Type": "application/json" } });
   } catch {
-    throw new Error("Cannot reach the DecoyBox API. Is the server running?");
+    throw new Error("Cannot reach the DecoyBox API. Check that the server is running");
   }
   const body = await res.json().catch(() => null);
   if (!res.ok) {
-    throw new Error(typeof body?.detail === "string" ? body.detail : `Request failed (HTTP ${res.status}).`);
+    throw new Error(typeof body?.detail === "string" ? body.detail : `Request failed with HTTP ${res.status}`);
   }
   return body as T;
 }

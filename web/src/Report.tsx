@@ -10,13 +10,12 @@ import { Icon, Stamp, VERDICT, VerdictMark, secs, visible } from "./ui";
 import { Ledger, Static } from "./Evidence";
 import { Tripwire, wireFor } from "./Tripwire";
 import { Disclosure, Network } from "./Network";
+import { Notice } from "./states";
 
 const STAGE_NAMES: Record<string, string> = { download: "download", static: "static scan", sandbox: "sandbox run", detect: "detection" };
 
 const loaded = new Map<number, Scan>();
-
 const opened = new Set<number>();
-
 const pending = new Map<number, Promise<Scan>>();
 
 export function loadScan(id: number) {
@@ -44,14 +43,17 @@ export function Report({ id }: { id: number }) {
       <span className="case-tag">Case {String(id).padStart(3, "0")}</span>
     </nav>
   );
-  if (error) return <>{crumbs}<p className="empty">{error}</p></>;
-  if (!scan) return <>{crumbs}<p className="empty">Loading scan #{id}…</p></>;
+  if (error) {
+    return <>{crumbs}<section className="panel"><Notice tone="error" title={`Scan ${id} could not open`} detail={error}
+      action={<a className="btn btn-secondary btn-small" href="#/scans">All scans</a>} /></section></>;
+  }
+  if (!scan) return crumbs;
 
   const v = VERDICT[scan.verdict] ?? VERDICT.ERROR;
   const yes = (b?: boolean) => (b ? "Yes" : <span className="tone-amber">No</span>);
 
   return (
-    <div>
+    <div className="report">
       {crumbs}
       <header className="report-head">
         <div>

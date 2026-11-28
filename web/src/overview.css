@@ -2,7 +2,7 @@
 /* A strip of five headline figures; only the wide Scans cell carries a breakdown bar. */
 /* The outbound-paths map: package cards linked to host cards, a red pulse along a theft when you point at it. */
 /* The duration line, decoy tick meters and the recent-activity list. */
-/* On the first visit bars fill, the line draws in and activity slides in; later visits are static. */
+/* On the first visit numbers count up and the duration line draws; nothing else enters on its own. */
 .ov-layout { display: flex; flex-direction: column; gap: 12px; }
 .ov-row { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 12px; align-items: stretch; }
 .ov-row > .panel + .panel { margin-top: 0; }
@@ -81,7 +81,6 @@ a:hover > .dot, a:focus-visible > .dot { r: 7; }
 .exposure { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
 
 .activity { list-style: none; margin: 0; padding: 0; }
-.intro .activity li { animation: list-in 0.4s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms + 150ms); }
 .activity li.is-new { animation: list-in 0.45s var(--ease) both; }
 .activity li.is-new a { animation: flash 1.6s var(--ease); }
 .activity a {
@@ -102,5 +101,3 @@ a:hover > .dot, a:focus-visible > .dot { r: 7; }
 .planted dd { margin: 4px 0 0; font-size: 13px; line-height: 1.7; }
 
 .intro .wave { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 0.9s 0.1s var(--ease) forwards; }
-.intro .link { animation: link-in 0.5s 0.15s var(--ease) both; }
-.intro .vbar { animation: fill 0.7s var(--ease) both; transform-origin: left; }

@@ -1,7 +1,7 @@
 // The Overview page: what all stored scans add up to, so the important facts show at once.
 // Top strip: scans by verdict, blocked scans, decoys sent out, decoy files opened, hosts contacted.
 // Below: outbound paths, targeted decoys, scan duration and recent activity.
-// On the first visit numbers count up and lines draw in; later visits appear instantly.
+// The overview is fetched during start-up, so the page draws once with its numbers counting up.
 // Every figure comes from the scan history; nothing is estimated or invented.
 import { useEffect, useState } from "react";
 import { api, type Overview as Data } from "./api";
@@ -11,20 +11,34 @@ import { Welcome } from "./Launcher";
 import { Decoys, Durations, useTip } from "./Charts";
 import { Paths } from "./Paths";
 import { WireGlyph, type WireState } from "./Tripwire";
+import { Notice, Retry } from "./states";
 
 const KIND_WIRE: Record<string, WireState> = { leak: "snapped", block: "snapped", warn: "disturbed", allow: "intact", inconclusive: "unset", error: "unset" };
 
 let last: Data | null = null;
+
+let lastFor = -1;
+
+export const preloadOverview = () => api.overview().then((d) => { last = d; return d; });
 
 let introPlayed = false;
 
 export function Overview({ refresh }: { refresh: number }) {
   const [data, setData] = useState<Data | null>(last);
   const [error, setError] = useState("");
-  useEffect(() => { api.overview().then((d) => { last = d; setData(d); }, (e: Error) => setError(e.message)); }, [refresh]);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const fresh = last && !attempt && (lastFor === -1 || lastFor === refresh);
+    lastFor = refresh;
+    if (fresh) return;
+    preloadOverview().then((d) => { setData(d); setError(""); }, (e: Error) => setError(e.message));
+  }, [refresh, attempt]);
 
-  if (error) return <p className="empty">Could not load the overview. {error}</p>;
-  if (!data) return <p className="dim">Loading overview…</p>;
+  if (error && !data) {
+    return <section className="panel"><Notice tone="error" title="The overview could not load" detail={error}
+      action={<Retry onClick={() => setAttempt((n) => n + 1)} />} /></section>;
+  }
+  if (!data) return null;
   if (data.total === 0) return <Welcome />;
   return <Dashboard data={data} />;
 }
@@ -108,9 +122,10 @@ function Activity({ data }: { data: Data }) {
         <h2>Recent activity</h2>
         <a className="panel-link" href="#/scans">All scans</a>
       </div>
+      {items.length === 0 && <Notice title="No findings yet" detail="Finished scans appear here, newest first" />}
       <ol className="activity">
-        {items.map((a, i) => (
-          <li key={a.key} className={fresh.has(a.key) ? "is-new" : ""} style={{ ["--i" as string]: i }}>
+        {items.map((a) => (
+          <li key={a.key} className={fresh.has(a.key) ? "is-new" : ""}>
             <a href={`#/scan/${a.scan_id}`}>
               <WireGlyph state={KIND_WIRE[a.kind] ?? "unset"} />
               <span className="act-body">

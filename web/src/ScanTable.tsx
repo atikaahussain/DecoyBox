@@ -8,6 +8,7 @@ import type { Job, ScanSummary, Verdict } from "./api";
 import { VERDICT, VerdictMark, clock, day, plural, secs, visible } from "./ui";
 import { useSlider } from "./motion";
 import { loadScan } from "./Report";
+import { Notice, Retry } from "./states";
 
 const FILTERS: ("ALL" | Verdict)[] = ["ALL", "BLOCK", "WARN", "ALLOW", "INCONCLUSIVE", "ERROR"];
 function evidence(s: ScanSummary) {
@@ -21,8 +22,8 @@ function evidence(s: ScanSummary) {
   return <span className="evidence">{parts.map(([t, c], i) => <span key={i} className={c}>{t}</span>)}</span>;
 }
 
-export function ScanTable({ scans, loadError, query, job }: {
-  scans: ScanSummary[] | null; loadError: string; query: string; job: Job | null;
+export function ScanTable({ scans, loadError, query, job, onRetry }: {
+  scans: ScanSummary[] | null; loadError: string; query: string; job: Job | null; onRetry: () => void;
 }) {
   const [filter, setFilter] = useState<"ALL" | Verdict>("ALL");
   const count = (f: "ALL" | Verdict) => (f === "ALL" ? scans?.length : scans?.filter((s) => s.verdict === f).length) ?? 0;
@@ -47,11 +48,11 @@ export function ScanTable({ scans, loadError, query, job }: {
         {q && <span className="note">{plural(shown.length, "match", "matches")} for “{query.trim()}”</span>}
       </div>
       {loadError ? (
-        <p className="empty">Could not load the history. {loadError}</p>
-      ) : scans === null ? (
-        <p className="empty">Loading history…</p>
-      ) : shown.length === 0 ? (
-        <p className="empty">{scans.length === 0 ? "No scans yet. Analyse a package or run a test sample to see a detection." : "No scans match"}</p>
+        <Notice tone="error" title="The scan history could not load" detail={loadError} action={<Retry onClick={onRetry} />} />
+      ) : scans === null ? null : shown.length === 0 ? (
+        scans.length === 0
+          ? <Notice title="No scans yet" detail="Analyse a package or run a test sample to see a detection" />
+          : <Notice title="No scans match" detail={q ? "Search by package name, version or verdict" : "No scan has this verdict"} />
       ) : (
         <div className="table-wrap">
           <table className="table history">

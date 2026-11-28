@@ -43,6 +43,7 @@ kbd { font: 600 11px/16px var(--sans); padding: 0 5px; border-radius: 4px; borde
 .sandbox { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); white-space: nowrap; }
 .sandbox-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
 .sandbox.is-ready .sandbox-dot { background: var(--cyan); }
+.sandbox.is-down .sandbox-dot { background: var(--red); }
 
 .page { max-width: 1440px; margin: 0 auto; padding: 24px 28px 64px; animation: page-in 0.18s var(--ease); }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 20px; }

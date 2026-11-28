@@ -55,4 +55,11 @@ tr.clickable:hover td:first-child { box-shadow: none; }
 tr.is-new td { animation: flash 1.6s var(--ease); }
 .evidence > span { white-space: nowrap; }
 .evidence > span + span::before { content: ", "; color: var(--text-2); }
+.notice { display: flex; align-items: center; gap: 12px; padding: 8px 0; color: var(--text-2); }
+.notice-error svg { flex-shrink: 0; color: var(--amber); }
+.notice-body { flex: 1; min-width: 0; }
+.notice-body p { margin: 0; }
+.notice-title { font-weight: 600; color: var(--text); }
+.notice-detail { margin-top: 2px; font-size: 12px; color: var(--text-3); overflow-wrap: anywhere; }
+.notice-actions { display: flex; gap: 8px; }
 .mark { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }

@@ -6,6 +6,7 @@
 import { useRef, useState, type MouseEvent } from "react";
 import type { Overview as Data } from "./api";
 import { VERDICT, dayAndTime, plural, short, visible } from "./ui";
+import { Notice } from "./states";
 
 export function useTip() {
   const ref = useRef<HTMLDivElement>(null);
@@ -32,6 +33,7 @@ export function Decoys({ data }: { data: Data }) {
         <div><h2>Targeted decoys</h2><p className="panel-sub">Times each fake credential was sent out</p></div>
         <span className="note">Sent / planted</span>
       </div>
+      {data.decoys.length === 0 && <Notice title="No decoys planted yet" detail="Decoys are counted once a scan reaches the sandbox" />}
       <div className="chart" ref={tip.ref}>
         <ol className="decoys">
           {data.decoys.map((d) => {
@@ -80,6 +82,7 @@ export function Durations({ data }: { data: Data }) {
         <h2>Scan duration</h2>
         {pts.length > 0 && <span className="note">Slowest <span className="tone-cyan">{pts[slow].seconds!.toFixed(1)} s</span>, {visible(pts[slow].label)}</span>}
       </div>
+      {pts.length === 0 ? <Notice title="No timed scans yet" detail="Each finished scan adds a point here" /> : (
       <div className="chart" ref={tip.ref}>
         <div className="chart-scroll">
           <svg viewBox={`0 0 ${W} ${H}`} className="durations" role="img" aria-label="Scan duration in seconds, oldest first">
@@ -115,6 +118,7 @@ export function Durations({ data }: { data: Data }) {
         </div>
         {tip.node}
       </div>
+      )}
     </section>
   );
 }

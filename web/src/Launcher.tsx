@@ -15,7 +15,7 @@ const WARN_ICON = "M8 1.8 15 14H1zM8 6.5V10M8 11.8v.4";
 
 const SHAKE = ["none", "translateX(-6px)", "translateX(6px)", "translateX(-4px)", "translateX(3px)", "none"].map((transform) => ({ transform }));
 
-export function ScanLauncher({ busy, status, onStarted }: { busy: boolean; status: Status | null; onStarted: (j: Job | null) => void }) {
+export function ScanLauncher({ busy, status, onStarted }: { busy: boolean; status: Status | null | undefined; onStarted: (j: Job | null) => void }) {
   const [name, setName] = useState("");
   const [version, setVersion] = useState("");
   const [sample, setSample] = useState("direct");

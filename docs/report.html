@@ -1,0 +1,114 @@
+<!doctype html>
+<!-- DecoyBox project report: what it does and how it works, in plain words. -->
+<!-- One self-contained page: no scripts, no external fonts or files. -->
+<!-- Figures come from results.csv, produced by tests/evaluate.py. -->
+<!-- Open it in any browser; it also prints cleanly. -->
+<!-- Edit the text directly; the styles are the short block in <head>. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DecoyBox</title>
+<style>
+  :root { --bg: #0f141b; --panel: #19202a; --line: #2a3442; --text: #e8ecf2; --dim: #a3adbd; --cyan: #3dd6e0; --red: #ef5458; --amber: #e8a33d; --green: #4cc38a; --gray: #8792a4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 80px; }
+  h1 { margin: 0; font-size: 32px; font-weight: 600; letter-spacing: -0.02em; }
+  h2 { margin: 48px 0 12px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+  p { margin: 8px 0; }
+  .lead { font-size: 18px; color: var(--dim); }
+  ol, ul { margin: 0; padding-left: 20px; }
+  li { margin: 8px 0; }
+  li::marker { color: var(--cyan); }
+  b { font-weight: 600; }
+  code { font: 13px ui-monospace, Consolas, monospace; color: var(--cyan); }
+  pre { margin: 8px 0; padding: 14px 16px; background: var(--panel); border-radius: 8px; overflow-x: auto; font: 13px/1.7 ui-monospace, Consolas, monospace; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  td, th { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: 12px; font-weight: 600; color: var(--dim); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  .stat { background: var(--panel); border-radius: 8px; padding: 14px 16px; }
+  .stat b { display: block; font-size: 28px; font-weight: 300; }
+  .stat span { color: var(--dim); font-size: 13px; }
+  .red { color: var(--red); } .amber { color: var(--amber); } .green { color: var(--green); } .gray { color: var(--gray); }
+  @media (max-width: 600px) { .stats { grid-template-columns: 1fr; } }
+  @media print { body { background: #fff; color: #111; } .stat, pre { background: #f2f4f7; } h2, .lead, th, .stat span { color: #555; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>DecoyBox</h1>
+  <p class="lead">Finds out whether a Python package tries to steal your passwords and keys, before you install it.</p>
+
+  <h2>The idea</h2>
+  <p>Run the package somewhere sealed, leave fake credentials lying around, and watch. If the package grabs one and tries to send it out, it is caught in the act. The fake credentials are worthless, so nothing real is ever at risk.</p>
+
+  <h2>How a scan works</h2>
+  <ol>
+    <li><b>Get the package.</b> Downloaded straight from PyPI and checked against its published SHA-256. It is never run on your machine.</li>
+    <li><b>Read the code.</b> A static scan looks for risky combinations, such as network access next to secret names or <code>exec</code>.</li>
+    <li><b>Plant the bait.</b> Seven fake credentials, new and random every run: four environment variables (like <code>OPENAI_API_KEY</code>) and three files (like <code>~/.aws/credentials</code>).</li>
+    <li><b>Run it sealed.</b> The package is installed and imported inside Docker with no internet and no extra privileges. Every web request goes to a <b>tripwire</b>, a fake internet that logs it. Every file it opens is recorded.</li>
+    <li><b>Look for the bait.</b> The logs are searched for the fake secrets, even if they were URL-encoded, base64 or hex.</li>
+    <li><b>Give a verdict</b>, with the evidence behind it.</li>
+  </ol>
+
+  <h2>Verdicts</h2>
+  <table>
+    <tr><td class="red"><b>Block</b></td><td>A fake credential left the sandbox. Strong evidence of theft.</td></tr>
+    <tr><td class="amber"><b>Warn</b></td><td>Something suspicious: a decoy file was opened, a request was made, or the static scan flagged it.</td></tr>
+    <tr><td class="green"><b>Allow</b></td><td>Nothing suspicious was seen. This is not proof of safety.</td></tr>
+    <tr><td class="gray"><b>Inconclusive</b></td><td>The package did not install or import, so nothing can be said.</td></tr>
+  </table>
+
+  <h2>Results</h2>
+  <p>16 real sandbox runs: 8 built-in attack samples and 8 popular PyPI packages.</p>
+  <div class="stats">
+    <div class="stat"><b>6 / 8</b><span>attacks caught sending a secret (Block)</span></div>
+    <div class="stat"><b>0 / 8</b><span>popular packages wrongly flagged</span></div>
+    <div class="stat"><b>16 s</b><span>average time per scan</span></div>
+  </div>
+  <p>The two attacks not caught (a reversed secret, and code set to run in the year 2100) are missed on purpose to show the limits. Both still got Warn. The static scan alone flagged 7 of 8 attacks.</p>
+
+  <h2>The dashboard</h2>
+  <ul>
+    <li><b>Overview:</b> totals at a glance, which hosts each package contacted, which fake credentials were taken, and recent activity.</li>
+    <li><b>Scans:</b> every scan in one searchable table.</li>
+    <li><b>Report:</b> one scan's verdict, reasons, each planted decoy and what happened to it, every captured request, and what the run could not see.</li>
+  </ul>
+
+  <h2>What it cannot see</h2>
+  <ul>
+    <li>Inside HTTPS traffic. It records where the request went, not what it said.</li>
+    <li>Traffic that skips the web proxy, such as raw sockets or DNS.</li>
+    <li>A package reading an environment variable, only sending its value.</li>
+    <li>Secrets that are reversed, encrypted or split, or code that waits for a date or detects the sandbox.</li>
+    <li>Code in dependencies or in functions that are never called; only install and import are run.</li>
+  </ul>
+  <p>Docker is not a perfect wall. Do not test real malware on a machine you care about.</p>
+
+  <h2>Keeping the tool itself safe</h2>
+  <ul>
+    <li>The dashboard only answers this computer, and other websites cannot start scans on it.</li>
+    <li>Everything a package sends is shown as plain text, never as a page or link.</li>
+    <li>Downloads are capped at 50 MB, and sandbox leftovers are cleaned up automatically.</li>
+  </ul>
+
+  <h2>Run it</h2>
+  <pre>docker build -t decoybox-sandbox -f docker/Dockerfile .
+cd web &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; cd ..
+python -m uvicorn decoybox.web:app --host 127.0.0.1 --port 8000</pre>
+  <p>Then open <code>http://127.0.0.1:8000</code>. Or scan from the terminal: <code>python -m decoybox.cli --name six --version 1.16.0</code></p>
+
+  <h2>Where things are</h2>
+  <table>
+    <tr><td><code>decoybox/</code></td><td>The engine: decoys, sandbox, tripwire, detector, verdict, and the dashboard server.</td></tr>
+    <tr><td><code>docker/</code></td><td>The sandbox image and the script that runs inside it.</td></tr>
+    <tr><td><code>web/</code></td><td>The dashboard (React).</td></tr>
+    <tr><td><code>samples/</code></td><td>Harmless packages that copy real stealing tricks, for testing.</td></tr>
+    <tr><td><code>tests/</code></td><td>Automated tests and the evaluation that produced the results above.</td></tr>
+  </table>
+</main>
+</body>
+</html>

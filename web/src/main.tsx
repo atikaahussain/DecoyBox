@@ -15,7 +15,7 @@ import "./tripwire.css";
 import "./responsive.css";
 import { api, type Job, type ScanSummary, type Status } from "./api";
 import { Icon, Mark, day, plural, visible } from "./ui";
-import { installSpotlight, useSlider } from "./motion";
+import { useSlider } from "./motion";
 import { Report } from "./Report";
 import { ScanLauncher } from "./Launcher";
 import { Progress } from "./Progress";
@@ -112,7 +112,6 @@ function App() {
         </div>
       </header>
 
-      {running && <div className="scanline" aria-hidden="true" />}
       <main className="page" key={page === "report" ? `scan-${scanId}` : page}>
         {page === "report" ? <Report id={scanId} /> : (
           <>
@@ -136,5 +135,4 @@ function App() {
   );
 }
 
-installSpotlight();
 createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);

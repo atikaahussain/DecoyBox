@@ -1,6 +1,6 @@
 // Outbound paths: which hosts each package contacted, drawn as linked cards.
 // Packages are on the left, destination hosts on the right, joined by curves.
-// Red curves carried a decoy out; a pulse runs along them in the direction of the theft.
+// Red curves carried a decoy out; pointing at a card sends a pulse along them towards the host.
 // Pointing at a card dims everything it is not connected to; a package card opens its scan.
 // Card sizes are fixed, so curve positions are computed directly without measuring.
 import { useState } from "react";

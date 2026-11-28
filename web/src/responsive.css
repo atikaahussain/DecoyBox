@@ -35,14 +35,14 @@
   .run-result { flex-wrap: wrap; }
   .run-result .btn { width: 100%; }
   .report-head { flex-direction: column; }
-  .verdict-head .mark { font-size: 30px; }
+  .verdict-head .mark { font-size: 28px; }
   .req-row { grid-template-columns: 56px minmax(0, 1fr); }
   .req-row > :first-child { display: none; }
   .req-tag { grid-column: 1 / -1; white-space: normal; }
   .req-detail { padding-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .beam, .scanline, .run-running::before { display: none; }
+  .beam { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .intro .wave { stroke-dasharray: none; stroke-dashoffset: 0; }
 }

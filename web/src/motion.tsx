@@ -1,7 +1,7 @@
 // All motion helpers. Every one switches itself off when the system asks for reduced motion.
 // useSlider slides one highlight between tabs or filters instead of jumping.
 // CountUp counts a number up once; Decrypt settles scrambled glyphs into the real text.
-// installSpotlight lets a faint light follow the pointer inside panels, using one page listener.
+// The tripwire, stage sweep and spinner are the only loops, and they run only while a scan is live.
 // None of these add libraries; they are plain React, timers and CSS variables.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
@@ -66,15 +66,4 @@ export function Decrypt({ text, animate }: { text: string; animate: boolean }) {
     return () => clearInterval(t);
   }, [text, animate]);
   return <><span className="sr-only">{text}</span><span aria-hidden="true">{shown}</span></>;
-}
-
-export function installSpotlight() {
-  if (reduced() || !matchMedia("(hover: hover)").matches) return;
-  addEventListener("pointermove", (e) => {
-    const panel = (e.target as Element).closest?.(".panel, .section, .verdict") as HTMLElement | null;
-    if (!panel) return;
-    const r = panel.getBoundingClientRect();
-    panel.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    panel.style.setProperty("--my", `${e.clientY - r.top}px`);
-  }, { passive: true });
 }

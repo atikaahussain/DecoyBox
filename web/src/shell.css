@@ -44,12 +44,6 @@ kbd { font: 600 11px/16px var(--sans); padding: 0 5px; border-radius: 4px; borde
 .sandbox-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
 .sandbox.is-ready .sandbox-dot { background: var(--cyan); }
 
-.scanline {
-  position: fixed; inset: 0 0 auto; z-index: -1; height: 28vh; pointer-events: none;
-  background: linear-gradient(to bottom, transparent, rgba(61, 214, 224, 0.05) 70%, rgba(61, 214, 224, 0.14) 99%, transparent);
-  animation: scan 3.4s linear infinite;
-}
-
 .page { max-width: 1440px; margin: 0 auto; padding: 24px 28px 64px; animation: page-in 0.18s var(--ease); }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 20px; }
 .page-head p { margin: 4px 0 0; font-size: 12px; }
@@ -80,7 +74,7 @@ kbd { font: 600 11px/16px var(--sans); padding: 0 5px; border-radius: 4px; borde
 
 .chip {
   display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; height: 22px; padding: 0 7px;
-  border-radius: var(--radius); background: rgba(0, 0, 0, 0.28); font-size: 11.5px; font-weight: 600; color: var(--text);
+  border-radius: var(--radius); background: rgba(0, 0, 0, 0.28); font-size: 12px; font-weight: 600; color: var(--text);
 }
 .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .chip.tone-red, .chip.tone-amber, .chip.tone-green, .chip.tone-gray, .chip.tone-muted { color: var(--text); }
@@ -114,7 +108,7 @@ input[aria-invalid="true"] { border-color: var(--amber); }
 .command-field { display: flex; flex-direction: column; justify-content: center; gap: 1px; width: 200px; padding: 4px 12px; cursor: text; }
 .command-field + .command-field { box-shadow: inset 1px 0 0 var(--line); }
 .command-version { width: 116px; }
-.command-field span { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); transition: color var(--fast) var(--ease); }
+.command-field span { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); transition: color var(--fast) var(--ease); }
 .command-field:focus-within span { color: var(--cyan); }
 .command-field.is-invalid span { color: var(--amber); }
 .command-field input { height: 20px; padding: 0; border: 0; background: none; box-shadow: none; font-size: 13px; font-weight: 500; color: var(--ident); }

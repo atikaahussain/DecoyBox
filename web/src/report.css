@@ -3,7 +3,9 @@
 /* The finished scan grows the same panel to show its verdict and an Open report button. */
 /* Report: header facts, the large verdict, reasons, the decoy ledger and network requests. */
 /* Requests open in place; captured bodies sit in scrollable dark code blocks. */
-.run-state { display: inline-flex; align-items: center; font-size: 12px; color: var(--text-2); }
+.run-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.run-head h2 { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
+.run-state { font-size: 12.5px; font-weight: 500; color: var(--text-2); }
 .run-running .run-state { color: var(--cyan); }
 @property --edge { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 .run-running::before {
@@ -12,14 +14,15 @@
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
   animation: edge 3.2s linear infinite;
 }
-.run-clock { margin-left: 10px; font-family: var(--mono); font-size: 11.5px; color: var(--text-3); }
-.run .panel-head h2 { text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--text); }
+.run-clock { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
 .stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .stage { display: flex; flex-direction: column; gap: 3px; }
 .stage-track { position: relative; height: 2px; margin-bottom: 10px; background: var(--line-strong); overflow: hidden; }
 .stage.is-done .stage-track { background: color-mix(in srgb, var(--green) 70%, transparent); }
 .stage.is-failed .stage-track { background: var(--text-3); }
 
+.stage-track i { position: absolute; inset: 0; background: var(--cyan); transform-origin: left; transition: transform 0.5s linear; }
+.stage.is-active .stage-track:has(i)::after { display: none; }
 .stage.is-active .stage-track::after { content: ""; position: absolute; inset: 0; width: 40%; background: var(--cyan); animation: sweep 1.3s var(--ease) infinite; }
 .stage-label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; transition: color 0.2s var(--ease); }
 .stage-mark { display: inline-grid; place-items: center; width: 16px; height: 16px; }

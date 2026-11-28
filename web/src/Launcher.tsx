@@ -81,9 +81,12 @@ export function ScanLauncher({ busy, status, onStarted }: { busy: boolean; statu
           <div className="command">
             <label className="command-field command-sample">
               <span>Sample</span>
-              <select value={sample} onChange={(e) => setSample(e.target.value)}>
-                {status.samples.map((s) => <option key={s}>{s}</option>)}
-              </select>
+              <span className="select-wrap">
+                <select value={sample} onChange={(e) => setSample(e.target.value)}>
+                  {status.samples.map((s) => <option key={s}>{s}</option>)}
+                </select>
+                <Icon path="M4 6l4 4 4-4" size={14} />
+              </span>
             </label>
             <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => start({ sample })}>Run</button>
           </div>

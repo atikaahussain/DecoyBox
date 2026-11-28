@@ -46,3 +46,6 @@
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .intro .wave { stroke-dasharray: none; stroke-dashoffset: 0; }
 }
+@media (prefers-reduced-transparency: reduce) {
+  .topbar, .command, .tip { backdrop-filter: none; background: var(--surface); }
+}

@@ -56,6 +56,9 @@ export function ScanLauncher({ busy, status, onStarted }: { busy: boolean; statu
     start({ name: name.trim(), version: version.trim() });
   }
 
+  if (status?.demo) {
+    return <p className="demo-note">Read-only demo of real scan results. Scanning runs locally with Docker</p>;
+  }
   return (
     <div className="launcher-wrap">
       <form className="launcher" onSubmit={submit} noValidate>

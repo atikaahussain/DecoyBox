@@ -11,6 +11,7 @@
   .search { width: 180px; }
   .launcher-wrap { align-items: stretch; width: 100%; }
   .launcher { justify-content: flex-start; }
+  .demo-note { max-width: none; text-align: left; }
 }
 @media (max-width: 760px) {
   .topbar { display: flex; flex-wrap: wrap; height: auto; gap: 10px; padding: 10px 16px; }

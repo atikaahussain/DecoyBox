@@ -3,6 +3,8 @@
 // A network failure becomes: Cannot reach the DecoyBox API. Is the server running?
 // The browser only ever talks to its own server (/api/...), never to anything else.
 // Field names match the Python side exactly (see decoybox/web.py and views.py).
+import { demoApi } from "./demo";
+
 export type Verdict = "BLOCK" | "WARN" | "ALLOW" | "INCONCLUSIVE" | "ERROR";
 
 export type ScanSummary = {
@@ -41,7 +43,7 @@ export type Scan = {
   package: string;
   name?: string | null;
   version?: string | null;
-  source?: "pypi" | "sample";
+  source?: "pypi" | "sample" | "file";
   verdict: Verdict;
   wait?: number;
   seconds?: number;
@@ -70,7 +72,7 @@ export type Job = {
   error: string | null;
 };
 
-export type Status = { sandbox: boolean; samples: string[] };
+export type Status = { sandbox: boolean; samples: string[]; demo?: boolean };
 
 export type Overview = {
   total: number;
@@ -96,7 +98,9 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-export const api = {
+export const DEMO = import.meta.env.MODE === "demo";
+
+const liveApi = {
   scans: () => call<ScanSummary[]>("/api/scans"),
   scan: (id: number) => call<Scan>(`/api/scans/${id}`),
   job: () => call<Job | null>("/api/jobs/current"),
@@ -105,3 +109,5 @@ export const api = {
   start: (body: { name: string; version: string } | { sample: string }) =>
     call<Job>("/api/scans", { method: "POST", body: JSON.stringify(body) }),
 };
+
+export const api = DEMO ? demoApi : liveApi;

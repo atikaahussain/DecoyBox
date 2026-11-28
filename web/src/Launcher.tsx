@@ -75,13 +75,15 @@ export function ScanLauncher({ busy, status, onStarted }: { busy: boolean; statu
           <button className="btn btn-primary" disabled={busy}>Analyse</button>
         </div>
         {!!status?.samples.length && (
-          <span className="sample">
-            <span className="dim">or sample</span>
-            <select className="mono" value={sample} onChange={(e) => setSample(e.target.value)} aria-label="Test sample">
-              {status.samples.map((s) => <option key={s}>{s}</option>)}
-            </select>
+          <div className="command">
+            <label className="command-field command-sample">
+              <span>Sample</span>
+              <select value={sample} onChange={(e) => setSample(e.target.value)}>
+                {status.samples.map((s) => <option key={s}>{s}</option>)}
+              </select>
+            </label>
             <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => start({ sample })}>Run</button>
-          </span>
+          </div>
         )}
       </form>
       {error && <p className="form-error" role="alert"><Icon path={WARN_ICON} />{error}</p>}

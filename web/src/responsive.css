@@ -23,8 +23,6 @@
   .command { width: 100%; }
   .command-field { flex: 1; width: auto; min-width: 0; }
   .link-map, .table-wrap, .chart-scroll { mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
-  .sample { margin-left: 0; width: 100%; }
-  .sample select { flex: 1; }
   .panel, .verdict, .section { padding: 16px; }
   .stats { grid-template-columns: repeat(2, 1fr); padding: 0; }
   .stat { padding: 12px 16px; }

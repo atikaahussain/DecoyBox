@@ -25,7 +25,7 @@
 .tip {
   position: absolute; z-index: 5; transform: translate(12px, calc(-100% - 8px)); pointer-events: none;
   padding: 5px 8px; border-radius: var(--radius); background: #0b0f15; border: 1px solid var(--line-strong);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); font-size: 12px; white-space: nowrap; animation: page-in 0.12s var(--ease);
+  box-shadow: var(--shadow); font-size: 12px; white-space: nowrap; animation: page-in 0.12s var(--ease);
 }
 .tip.is-flipped { transform: translate(calc(-100% - 12px), calc(-100% - 8px)); }
 .legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; font-size: 12px; color: var(--text-2); }
@@ -37,7 +37,7 @@
 .filters { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 9px; background: rgba(0, 0, 0, 0.2); }
 .filter {
   display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 11px;
-  background: none; border: 0; border-radius: 7px; font-size: 12px; font-weight: 500; color: var(--text-2); cursor: pointer;
+  background: none; border: 0; border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--text-2); cursor: pointer;
   transition: color var(--fast) var(--ease);
 }
 .filter:hover, .filter[aria-pressed="true"] { color: var(--text); }

@@ -26,6 +26,7 @@
   --radius-lg: 10px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --fast: 0.14s;
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.16), 0 2px 4px rgba(0, 0, 0, 0.16), 0 6px 12px rgba(0, 0, 0, 0.16), 0 12px 24px rgba(0, 0, 0, 0.12);
   --sans: "Manrope Variable", "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
   color-scheme: dark;
@@ -57,7 +58,8 @@ button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 ::selection { background: rgba(61, 214, 224, 0.28); }
 
-h1, h2 { margin: 0; }
+h1, h2 { margin: 0; text-wrap: balance; }
+p { text-wrap: pretty; }
 h1 { font-size: 22px; line-height: 1.2; font-weight: 300; letter-spacing: -0.02em; }
 h2 { font-size: 15px; font-weight: 600; }
 h3 { font-size: 12px; font-weight: 600; color: var(--text-2); margin: 14px 0 6px; }

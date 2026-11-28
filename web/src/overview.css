@@ -32,14 +32,14 @@
 }
 .node-card {
   display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px;
-  height: 52px; flex-shrink: 0; padding: 0 10px; border-radius: 8px;
-  background: var(--surface-2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px transparent;
+  height: 52px; flex-shrink: 0; padding: 0 10px; border-radius: 6px;
+  background: var(--surface-2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px transparent, var(--shadow);
   color: inherit; text-decoration: none;
   transition: opacity var(--fast) var(--ease), background-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
 }
-.node-card:hover { background: #2c3747; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px var(--cyan-ring); }
+.node-card:hover { background: #2c3747; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 0 1px var(--cyan-ring), var(--shadow); }
 .node-card:hover .node-icon { color: var(--cyan); }
-.node-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; background: rgba(0, 0, 0, 0.25); color: var(--text-2); transition: color var(--fast) var(--ease); }
+.node-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 4px; background: rgba(0, 0, 0, 0.25); color: var(--text-2); transition: color var(--fast) var(--ease); }
 .node-body { display: flex; flex-direction: column; min-width: 0; }
 .node-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
 .node-sub { font-size: 11.5px; color: var(--text-3); }

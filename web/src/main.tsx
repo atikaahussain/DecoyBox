@@ -89,7 +89,7 @@ function App() {
         <nav className="tabs slider" aria-label="Sections" ref={tabsRef}>
           <a href="#/" aria-current={page === "overview" ? "page" : undefined}>Overview</a>
           <a href="#/scans" aria-current={page !== "overview" ? "page" : undefined}>
-            Scans <span className="count">{scans?.length ?? ""}</span>
+            Scans
           </a>
         </nav>
         <div className="topbar-end">

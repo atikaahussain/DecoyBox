@@ -1,4 +1,8 @@
-"""Searches captured requests and file-read traces for our decoys."""
+# Looks for the planted decoys in what the sandbox recorded.
+# find_leaks searches every captured request: URL, headers and body.
+# It also tries simple decodings (URL, base64, hex), so lightly hidden secrets are still found.
+# find_file_reads checks the strace log for successful opens of the decoy files.
+# Reversed, encrypted or split secrets are not detected; that is a known limit.
 import base64
 import binascii
 import json
@@ -7,13 +11,11 @@ from urllib.parse import unquote_plus
 
 
 def _views(text):
-    """Yield (encoding_name, text) for the raw request and simple decodings of it."""
     yield "plain", text
     url_decoded = unquote_plus(text)
     yield "url-encoded", url_decoded
     for source in (text, url_decoded):
         for chunk in re.findall(r"[A-Za-z0-9+/_-]{16,}={0,2}", source):
-            # A chunk may have path text stuck to its front, so also try its parts.
             for part in {chunk, *chunk.split("/")}:
                 data = part.rstrip("=").replace("-", "+").replace("_", "/")
                 try:
@@ -41,7 +43,6 @@ def find_leaks(events, decoys):
 
 
 def find_file_reads(trace_text, decoys, home):
-    """Look for successful open() calls on decoy files in strace output."""
     reads = []
     for d in decoys:
         if d["kind"] != "file":

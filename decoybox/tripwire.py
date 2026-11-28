@@ -1,6 +1,8 @@
-"""The fake 'attacker server'. It is also the HTTP proxy, so it sees requests to ANY host.
-Standard library only. It logs each request as one JSON line.
-HTTPS is NOT decrypted: we log the destination and refuse the connection."""
+# The fake internet: an HTTP proxy that every request from the sandbox goes through.
+# It answers 'ok' to any plain HTTP request and logs it as one JSON line.
+# HTTPS cannot be read without breaking encryption, so it logs the destination and refuses.
+# It runs in its own container next to the sandbox; it uses the standard library only.
+# The log it writes is what the detector searches for stolen decoys.
 import json
 import sys
 import time

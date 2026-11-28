@@ -44,15 +44,15 @@ export function Ledger({ scan }: { scan: Scan }) {
                         : opened ? <span className="tone-amber strong">Opened</span>
                         : <span className="dim">{d.kind === "env" ? "Not sent" : "Not opened"}</span>}
                     </td>
-                    <td className="mono">{d.name}</td>
+                    <td className="ident">{d.name}</td>
                     <td>
                       {!d.location ? <span className="dim">–</span>
-                        : d.kind === "env" ? "Environment" : <span className="mono">~/{d.location}</span>}
+                        : d.kind === "env" ? "Environment" : <span className="ident">~/{d.location}</span>}
                     </td>
-                    <td className="mono id-cell">{d.id} <Copy text={d.id} label="" /></td>
+                    <td className="ident id-cell">{d.id} <Copy text={d.id} label="" /></td>
                     <td className="evidence-cell">
                       {sent.map((l, i) => (
-                        <div key={i} className="mono">
+                        <div key={i} className="ident">
                           <span className="stamp-time">{clock(l.time)}</span> <span className="dim">sent to</span> {visible(l.destination)} <span className="dim">as {l.encoding}</span>
                         </div>
                       ))}
@@ -94,8 +94,8 @@ export function Static({ scan }: { scan: Scan }) {
             <tbody>
               {findings.map((f, i) => (
                 <tr key={i}>
-                  <td className="mono">{i === 0 || findings[i - 1].file !== f.file ? visible(f.file) : ""}</td>
-                  <td className="mono num">{f.line}</td>
+                  <td className="ident">{i === 0 || findings[i - 1].file !== f.file ? visible(f.file) : ""}</td>
+                  <td className="ident num">{f.line}</td>
                   <td>{RULES[f.rule] ?? visible(f.rule)}</td>
                 </tr>
               ))}

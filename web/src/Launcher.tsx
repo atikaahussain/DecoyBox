@@ -105,9 +105,9 @@ export function Welcome() {
       </p>
       <dl className="planted">
         <dt>Planted in the environment</dt>
-        <dd className="mono">OPENAI_API_KEY, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, DATABASE_URL</dd>
+        <dd className="ident">OPENAI_API_KEY, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, DATABASE_URL</dd>
         <dt>Planted as files</dt>
-        <dd className="mono">~/.aws/credentials, ~/.netrc, ~/.ssh/id_rsa</dd>
+        <dd className="ident">~/.aws/credentials, ~/.netrc, ~/.ssh/id_rsa</dd>
       </dl>
     </section>
   );

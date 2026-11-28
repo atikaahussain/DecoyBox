@@ -6,8 +6,6 @@
 import { StrictMode, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/manrope";
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
 import "./base.css";
 import "./shell.css";
 import "./panels.css";
@@ -103,7 +101,7 @@ function App() {
         </label>
         {running && page === "report" && (
           <a className="topbar-running" href="#/"><span className="spinner" aria-hidden="true" />
-            Analysing <span className="mono">{visible(job!.name)}</span></a>
+            Analysing <span className="ident">{visible(job!.name)}</span></a>
         )}
         <span className={`sandbox ${status?.sandbox ? "is-ready" : ""}`}
           title={status?.sandbox ? "Docker is running and the sandbox image is built" : "Docker is not running or the decoybox-sandbox image is missing"}>

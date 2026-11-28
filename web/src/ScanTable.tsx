@@ -69,10 +69,10 @@ export function ScanTable({ scans, loadError, query, job }: {
                   onClick={() => (location.hash = `#/scan/${s.id}`)} onPointerEnter={() => loadScan(s.id).catch(() => {})}>
                   <td><VerdictMark verdict={s.verdict} /></td>
                   <td>
-                    <a className="mono" href={`#/scan/${s.id}`} onFocus={() => loadScan(s.id).catch(() => {})}>{visible(s.name ?? s.package)}</a>
+                    <a className="ident" href={`#/scan/${s.id}`} onFocus={() => loadScan(s.id).catch(() => {})}>{visible(s.name ?? s.package)}</a>
                     {s.source === "sample" && <span className="note"> sample</span>}
                   </td>
-                  <td className="mono dim">{s.version ? visible(s.version) : "–"}</td>
+                  <td className="ident dim">{s.version ? visible(s.version) : "–"}</td>
                   <td>{evidence(s)}</td>
                   <td className="num">{secs(s.seconds)}</td>
                   <td className="num"><Stamp t={s.time} /></td>

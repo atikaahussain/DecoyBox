@@ -39,7 +39,7 @@ export function Decoys({ data }: { data: Data }) {
             const on = d.sent ? Math.max(1, Math.round((d.sent / Math.max(d.planted, d.sent)) * TICKS)) : 0;
             return (
               <li key={d.name} {...tip.bind(`${d.name}: sent out in ${d.sent} of ${plural(d.planted, "scan")}${d.opened ? `, file opened in ${d.opened}` : ""}`)}>
-                <span className="mono decoy-name">{d.name}</span>
+                <span className="ident decoy-name">{d.name}</span>
                 <span className="ticks" aria-hidden="true">
                   {Array.from({ length: TICKS }, (_, i) => <i key={i} className={i < on ? "on" : ""} />)}
                 </span>

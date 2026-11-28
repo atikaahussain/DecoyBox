@@ -53,7 +53,7 @@ export function Progress({ job, typical, onDismiss }: { job: Job; typical: numbe
   return (
     <section className={`panel run ${finished ? `run-${job.state}` : "run-running"}`} aria-label="Current analysis">
       <div className="run-head">
-        <h2><span className="mono">{visible(job.name)}</span> <span className="mono dim">{visible(job.version)}</span></h2>
+        <h2><span className="ident">{visible(job.name)}</span> <span className="ident dim">{visible(job.version)}</span></h2>
         <span className="run-state" aria-live="polite">{status}</span>
         <span className="run-clock">{clockText(elapsed)}</span>
         {finished && (

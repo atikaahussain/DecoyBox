@@ -40,7 +40,7 @@ export function Report({ id }: { id: number }) {
   const crumbs = (
     <nav className="crumbs" aria-label="Back to history">
       <a className="back" href="#/scans"><Icon path="M10 4l-4 4 4 4" size={16} />Scans</a>
-      <span className="mono">#{id}</span>
+      <span className="ident">#{id}</span>
     </nav>
   );
   if (error) return <>{crumbs}<p className="empty">{error}</p></>;
@@ -54,7 +54,7 @@ export function Report({ id }: { id: number }) {
       {crumbs}
       <header className="report-head">
         <div>
-          <h1 className="mono pkg">
+          <h1 className="ident pkg">
             <Decrypt text={visible(scan.name ?? scan.package)} animate={fresh} />{" "}
             {scan.version && <span className="dim">{visible(scan.version)}</span>}
           </h1>
@@ -64,7 +64,7 @@ export function Report({ id }: { id: number }) {
             <div><dt>Source</dt><dd>{scan.source === "sample" ? "Built-in sample" : scan.source === "pypi" ? "PyPI" : "Not recorded"}</dd></div>
             {scan.status && <div><dt>Installed</dt><dd>{yes(scan.status.installed)}</dd></div>}
             {scan.status && <div><dt>Imported</dt><dd>{yes(scan.status.imported)}</dd></div>}
-            <div><dt>File</dt><dd className="mono">{visible(scan.package)}</dd></div>
+            <div><dt>File</dt><dd className="ident">{visible(scan.package)}</dd></div>
           </dl>
         </div>
         <a className="btn btn-secondary" href={`/api/scans/${scan.id}/download`} download>Download JSON</a>

@@ -113,7 +113,7 @@ function Activity({ data }: { data: Data }) {
               <span className={`square tone-${KIND_TONE[a.kind] ?? "muted"}`} aria-hidden="true" />
               <span className="act-body">
                 <span className="act-text">{visible(a.text)}</span>
-                <span className="act-meta"><span className="mono">{visible(a.label)}</span><Stamp t={a.time} /></span>
+                <span className="act-meta"><span className="ident">{visible(a.label)}</span><Stamp t={a.time} /></span>
               </span>
             </a>
           </li>

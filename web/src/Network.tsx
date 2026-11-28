@@ -42,8 +42,8 @@ function Request({ e, leaks }: { e: NetEvent; leaks: Leak[] }) {
       <Disclosure summary={
         <span className="req-row">
           <span className="stamp-time">{clock(e.time)}</span>
-          <span className="mono req-method">{visible(e.method)}</span>
-          <span className="mono req-url">{visible(e.url)}</span>
+          <span className="ident req-method">{visible(e.method)}</span>
+          <span className="ident req-url">{visible(e.url)}</span>
           <span className="req-tag">{tag}</span>
         </span>
       }>
@@ -54,7 +54,7 @@ function Request({ e, leaks }: { e: NetEvent; leaks: Leak[] }) {
           <table className="kv">
             <tbody>
               {Object.entries(e.headers).map(([k, v]) => (
-                <tr key={k}><th className="mono">{visible(k)}</th><td className="mono">{visible(String(v))}</td></tr>
+                <tr key={k}><th className="ident">{visible(k)}</th><td className="ident">{visible(String(v))}</td></tr>
               ))}
             </tbody>
           </table>
@@ -64,7 +64,7 @@ function Request({ e, leaks }: { e: NetEvent; leaks: Leak[] }) {
           </div>
           {e.body ? <pre className="code">{visible(e.body.slice(0, BODY_LIMIT))}</pre> : <p className="dim">Empty</p>}
           {e.body.length > BODY_LIMIT && <p className="footnote">Showing the first 20,000 characters. Download the JSON for the full body.</p>}
-          <p className="footnote">From sandbox address <span className="mono">{visible(e.source_ip)}</span></p>
+          <p className="footnote">From sandbox address <span className="ident">{visible(e.source_ip)}</span></p>
         </div>
       </Disclosure>
     </li>

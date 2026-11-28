@@ -46,7 +46,7 @@ export function Paths({ data }: { data: Data }) {
                   onMouseEnter={() => setFocus(p.label)} onMouseLeave={() => setFocus(null)}>
                   <span className="node-icon"><Icon path={BOX_ICON} /></span>
                   <span className="node-body">
-                    <span className="node-name mono">{visible(p.label)}</span>
+                    <span className="node-name ident">{visible(p.label)}</span>
                     <span className="node-sub">{p.leaks ? <span className="tone-red">{plural(p.leaks, "decoy")} sent</span> : plural(p.requests, "request")}</span>
                   </span>
                   {p.latest && <span className={`chip tone-${VERDICT[p.latest.verdict].tone}`}><i className="chip-dot" />{VERDICT[p.latest.verdict].label}</span>}
@@ -76,7 +76,7 @@ export function Paths({ data }: { data: Data }) {
                   onMouseEnter={() => setFocus(h.host)} onMouseLeave={() => setFocus(null)}>
                   <span className="node-icon"><Icon path={HOST_ICON} /></span>
                   <span className="node-body">
-                    <span className="node-name mono">{visible(h.host)}</span>
+                    <span className="node-name ident">{visible(h.host)}</span>
                     <span className="node-sub">{h.leaks ? <span className="tone-red">{plural(h.leaks, "request")} with decoys</span> : "No decoys received"}</span>
                   </span>
                   <span className={`chip ${h.leaks ? "tone-red" : "tone-gray"}`}><i className="chip-dot" />{h.requests}</span>

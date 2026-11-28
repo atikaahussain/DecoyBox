@@ -11,6 +11,7 @@ import "./shell.css";
 import "./panels.css";
 import "./overview.css";
 import "./report.css";
+import "./tripwire.css";
 import "./responsive.css";
 import { api, type Job, type ScanSummary, type Status } from "./api";
 import { Icon, Mark, day, plural, visible } from "./ui";
@@ -106,7 +107,7 @@ function App() {
         <span className={`sandbox ${status?.sandbox ? "is-ready" : ""}`}
           title={status?.sandbox ? "Docker is running and the sandbox image is built" : "Docker is not running or the decoybox-sandbox image is missing"}>
           <span className="sandbox-dot" aria-hidden="true" />
-          {status === null ? "API unreachable" : status.sandbox ? "Sandbox ready" : "Sandbox offline"}
+          {status === null ? "API unreachable" : status.demo ? "Demo data" : status.sandbox ? "Sandbox ready" : "Sandbox offline"}
         </span>
         </div>
       </header>

@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Job } from "./api";
 import { Icon, Swap, VERDICT, VerdictMark, visible } from "./ui";
+import { Tripwire, wireFor } from "./Tripwire";
 
 const STAGES = [
   { key: "download", label: "Fetch package", detail: (j: Job) => (j.sample ? "Built-in test sample" : "From PyPI, hash checked") },
@@ -62,6 +63,7 @@ export function Progress({ job, typical, onDismiss }: { job: Job; typical: numbe
           </button>
         )}
       </div>
+      <Tripwire state={!finished ? "watching" : job.state === "done" && job.verdict ? wireFor(job.verdict) : "unset"} />
       <ol className="stages">
         {STAGES.map((s, i) => (
           <li key={s.key} className={`stage is-${stateOf(i)}`}>

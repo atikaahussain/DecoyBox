@@ -4,10 +4,11 @@
 // Exposure shows one tick per planted decoy: red if sent out, amber if only opened.
 // Limits lists what a sandbox run cannot see, so the verdict is never oversold.
 import { useEffect, useState } from "react";
-import { api, type Scan } from "./api";
+import { DEMO, api, type Scan } from "./api";
 import { Decrypt } from "./motion";
 import { Icon, Stamp, VERDICT, VerdictMark, secs, visible } from "./ui";
 import { Ledger, Static } from "./Evidence";
+import { Tripwire, wireFor } from "./Tripwire";
 import { Disclosure, Network } from "./Network";
 
 const STAGE_NAMES: Record<string, string> = { download: "download", static: "static scan", sandbox: "sandbox run", detect: "detection" };
@@ -40,7 +41,7 @@ export function Report({ id }: { id: number }) {
   const crumbs = (
     <nav className="crumbs" aria-label="Back to history">
       <a className="back" href="#/scans"><Icon path="M10 4l-4 4 4 4" size={16} />Scans</a>
-      <span className="ident">#{id}</span>
+      <span className="case-tag">Case {String(id).padStart(3, "0")}</span>
     </nav>
   );
   if (error) return <>{crumbs}<p className="empty">{error}</p></>;
@@ -61,13 +62,16 @@ export function Report({ id }: { id: number }) {
           <dl className="meta">
             <div><dt>Scanned</dt><dd><Stamp t={scan.time} /></dd></div>
             <div><dt>Duration</dt><dd>{secs(scan.seconds)}</dd></div>
-            <div><dt>Source</dt><dd>{scan.source === "sample" ? "Built-in sample" : scan.source === "pypi" ? "PyPI" : "Not recorded"}</dd></div>
+            <div><dt>Source</dt><dd>{scan.source === "sample" ? "Built-in sample" : scan.source === "pypi" ? "PyPI" : scan.source === "file" ? "Local file" : "Not recorded"}</dd></div>
             {scan.status && <div><dt>Installed</dt><dd>{yes(scan.status.installed)}</dd></div>}
             {scan.status && <div><dt>Imported</dt><dd>{yes(scan.status.imported)}</dd></div>}
             <div><dt>File</dt><dd className="ident">{visible(scan.package)}</dd></div>
           </dl>
         </div>
-        <a className="btn btn-secondary" href={`/api/scans/${scan.id}/download`} download>Download JSON</a>
+        <a className="btn btn-secondary" download={`decoybox-scan-${scan.id}.json`}
+          href={DEMO ? `data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(scan, null, 2))}` : `/api/scans/${scan.id}/download`}>
+          Download JSON
+        </a>
       </header>
 
       <section className={`verdict verdict-${v.tone}`} aria-label="Verdict">
@@ -75,6 +79,7 @@ export function Report({ id }: { id: number }) {
           <VerdictMark verdict={scan.verdict} size={28} decrypt={fresh} />
           <p>{v.meaning}</p>
         </div>
+        {scan.verdict !== "ERROR" && <Tripwire state={wireFor(scan.verdict)} />}
         {scan.verdict === "ERROR" ? (
           <>
             <p className="verdict-detail">{scan.error}</p>

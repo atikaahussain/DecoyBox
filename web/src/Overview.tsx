@@ -10,8 +10,9 @@ import { Stamp, VERDICT, VERDICT_ORDER, plural, visible } from "./ui";
 import { Welcome } from "./Launcher";
 import { Decoys, Durations, useTip } from "./Charts";
 import { Paths } from "./Paths";
+import { WireGlyph, type WireState } from "./Tripwire";
 
-const KIND_TONE: Record<string, string> = { leak: "red", block: "red", warn: "amber", allow: "green", inconclusive: "gray", error: "muted" };
+const KIND_WIRE: Record<string, WireState> = { leak: "snapped", block: "snapped", warn: "disturbed", allow: "intact", inconclusive: "unset", error: "unset" };
 
 let last: Data | null = null;
 
@@ -110,7 +111,7 @@ function Activity({ data }: { data: Data }) {
         {items.map((a, i) => (
           <li key={a.key} className={fresh.has(a.key) ? "is-new" : ""} style={{ ["--i" as string]: i }}>
             <a href={`#/scan/${a.scan_id}`}>
-              <span className={`square tone-${KIND_TONE[a.kind] ?? "muted"}`} aria-hidden="true" />
+              <WireGlyph state={KIND_WIRE[a.kind] ?? "unset"} />
               <span className="act-body">
                 <span className="act-text">{visible(a.text)}</span>
                 <span className="act-meta"><span className="ident">{visible(a.label)}</span><Stamp t={a.time} /></span>

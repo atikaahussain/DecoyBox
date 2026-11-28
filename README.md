@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" width="72" alt="DecoyBox logo">
+
 # DecoyBox
 
 Detects Python packages that try to steal credentials, before you install them.

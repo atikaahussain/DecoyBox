@@ -1,4 +1,8 @@
-"""Runs every package in the list and prints the numbers for your report. Needs Docker."""
+# Evaluation run for the written report. Needs Docker and an internet connection.
+# Scans the eight attack samples and eight popular benign PyPI packages for real.
+# Prints detection and false-positive rates for the sandbox and the static scan.
+# Writes every row to results.csv.
+# Run with: python -m tests.evaluate
 import csv
 import tempfile
 
@@ -7,7 +11,6 @@ from decoybox.cli import analyse
 
 SAMPLES = ["direct", "b64", "filesteal", "delayed", "installtime", "hidden",
            "reversed", "datebomb"]
-# Intended to be pure-Python packages with no required dependencies.
 BENIGN = [("six", "1.16.0"), ("idna", "3.7"), ("certifi", "2024.2.2"),
           ("toml", "0.10.2"), ("pyparsing", "3.1.2"), ("tabulate", "0.9.0"),
           ("packaging", "24.0"), ("sortedcontainers", "2.4.0")]

@@ -12,13 +12,15 @@ import { VERDICT, VERDICT_ORDER, dayAndTime, plural, short, visible } from "./ui
 
 export function useTip() {
   const ref = useRef<HTMLDivElement>(null);
+  const hide = useRef(0);
   const [tip, setTip] = useState<{ x: number; y: number; text: string; flip: boolean } | null>(null);
   const bind = (text: string) => ({
     onMouseMove: (e: MouseEvent) => {
+      clearTimeout(hide.current);
       const r = ref.current!.getBoundingClientRect();
       setTip({ x: e.clientX - r.left, y: e.clientY - r.top, text, flip: e.clientX - r.left > r.width * 0.55 });
     },
-    onMouseLeave: () => setTip(null),
+    onMouseLeave: () => { hide.current = window.setTimeout(() => setTip(null), 80); },
   });
   const node = tip && <div className={`tip ${tip.flip ? "is-flipped" : ""}`} style={{ left: tip.x, top: tip.y }}>{visible(tip.text)}</div>;
   return { ref, bind, node };

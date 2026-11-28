@@ -42,6 +42,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         path = a.file or downloader.download(a.name, a.version, tmp)
         result = analyse(path, a.wait, a.name, a.version)
+    result["source"] = "pypi" if a.name else "file"
     report.save(result)
     print(report.to_text(result))
 

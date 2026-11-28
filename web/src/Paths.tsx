@@ -5,8 +5,7 @@
 // Card sizes are fixed, so curve positions are computed directly without measuring.
 import { useState } from "react";
 import type { Overview as Data } from "./api";
-import { Icon, VERDICT, visible } from "./ui";
-import { plural } from "./Charts";
+import { Icon, VERDICT, plural, visible } from "./ui";
 
 const BOX_ICON = "M2.5 5 8 2l5.5 3v6L8 14l-5.5-3zM2.5 5 8 8l5.5-3M8 8v6";
 

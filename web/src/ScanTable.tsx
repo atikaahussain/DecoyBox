@@ -2,25 +2,18 @@
 // Verdict filters and the top-bar search narrow the rows instantly, without a server call.
 // Each row shows the verdict, package, version, a short evidence summary, duration and time.
 // Pointing at a row starts loading its report, so opening it feels instant.
-// short() formats a time as hh:mm for today or as a date for older scans.
+// The newest scans come first; a finished scan's row flashes once so it is easy to spot.
 import { useState } from "react";
 import type { Job, ScanSummary, Verdict } from "./api";
-import { Stamp, VERDICT, VerdictMark, secs, visible } from "./ui";
+import { Stamp, VERDICT, VerdictMark, plural, secs, visible } from "./ui";
 import { useSlider } from "./motion";
 import { loadScan } from "./Report";
 
 const FILTERS: ("ALL" | Verdict)[] = ["ALL", "BLOCK", "WARN", "ALLOW", "INCONCLUSIVE", "ERROR"];
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-const timeOnly = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
-const dayOnly = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
 
-export const short = (t: number) => {
-  const d = new Date(t * 1000);
-  return d.toDateString() === new Date().toDateString() ? timeOnly.format(d) : dayOnly.format(d);
-};
 
 function evidence(s: ScanSummary) {
   if (s.verdict === "ERROR") return <span className="dim">{s.error ?? "Analysis failed"}</span>;
@@ -56,7 +49,7 @@ export function ScanTable({ scans, loadError, query, job }: {
             </button>
           ))}
         </div>
-        {q && <span className="note">{plural(shown.length, "match")} for “{query.trim()}”</span>}
+        {q && <span className="note">{plural(shown.length, "match", "matches")} for “{query.trim()}”</span>}
       </div>
       {loadError ? (
         <p className="empty">Could not load the history. {loadError}</p>

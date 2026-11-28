@@ -15,7 +15,7 @@ import "./overview.css";
 import "./report.css";
 import "./responsive.css";
 import { api, type Job, type ScanSummary, type Status } from "./api";
-import { Icon, visible } from "./ui";
+import { Icon, day, plural, visible } from "./ui";
 import { installSpotlight, useSlider } from "./motion";
 import { Report } from "./Report";
 import { ScanLauncher } from "./Launcher";
@@ -24,7 +24,11 @@ import { ScanTable } from "./ScanTable";
 import { Overview } from "./Overview";
 
 const SEARCH_ICON = "M7 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM10.5 10.5l3 3";
-const since = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+
+function typicalSeconds(scans: ScanSummary[] | null) {
+  const times = (scans ?? []).filter((s) => s.verdict !== "ERROR" && s.seconds).map((s) => s.seconds!).sort((a, b) => a - b);
+  return times.length ? Math.round(times[Math.floor(times.length / 2)]) : 20;
+}
 
 function App() {
   const [hash, setHash] = useState(location.hash);
@@ -72,6 +76,7 @@ function App() {
   const page = !Number.isNaN(scanId) ? "report" : hash === "#/scans" ? "scans" : "overview";
   const running = job?.state === "running";
   const first = scans?.length ? Math.min(...scans.map((s) => s.time)) : null;
+  const typical = typicalSeconds(scans);
   const tabsRef = useSlider<HTMLElement>(page === "overview");
 
   return (
@@ -119,12 +124,12 @@ function App() {
               <div>
                 <h1>{page === "overview" ? "Overview" : "Scans"}</h1>
                 <p className="dim">
-                  {scans === null ? " " : `${scans.length} ${scans.length === 1 ? "scan" : "scans"}${first ? ` since ${since.format(new Date(first * 1000))}` : ""}`}
+                  {scans === null ? " " : `${plural(scans.length, "scan")}${first ? ` since ${day(first)}` : ""}`}
                 </p>
               </div>
               <ScanLauncher busy={running} status={status} onStarted={setJob} />
             </div>
-            {job && <Progress job={job} onDismiss={() => setJob(null)} />}
+            {job && <Progress job={job} typical={typical} onDismiss={() => setJob(null)} />}
             {page === "overview"
               ? <Overview refresh={scans?.length ?? 0} />
               : <ScanTable scans={scans} loadError={loadError} query={query} job={job} />}

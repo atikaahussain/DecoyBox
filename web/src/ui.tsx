@@ -1,11 +1,13 @@
 // Small shared pieces used on every page.
 // VERDICT holds each verdict's label, colour and one-line meaning; Icon draws a line icon.
 // visible() makes hidden or direction-changing characters in captured data readable as codes.
-// Formatters for times and durations, the console-style timestamp (Stamp) and the copy button.
+// One home for formatters (times, durations, plurals), Stamp timestamps and the copy button.
 // Swap crossfades between icons or labels so a change reads as a morph, not a glitch.
 import { useEffect, useState, type ReactNode } from "react";
 import type { Verdict } from "./api";
 import { Decrypt } from "./motion";
+
+export const VERDICT_ORDER: Verdict[] = ["BLOCK", "WARN", "ALLOW", "INCONCLUSIVE", "ERROR"];
 
 export const VERDICT: Record<Verdict, { label: string; tone: string; meaning: string }> = {
   BLOCK: { label: "Block", tone: "red", meaning: "A decoy credential left the sandbox. This is strong evidence of credential theft." },
@@ -47,16 +49,17 @@ const HIDDEN = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u200b-\u200
 export const visible = (s: string) =>
   s.replace(HIDDEN, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 
-const dateTime = new Intl.DateTimeFormat(undefined, {
-  year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
-});
-
 const timeOnly = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
-
-export const when = (t: number) => dateTime.format(new Date(t * 1000));
-
-export const clock = (t: number) => timeOnly.format(new Date(t * 1000));
-
+const hourMinute = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const dayOnly = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+const dayHour = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const asDate = (t: number) => new Date(t * 1000);
+export const clock = (t: number) => timeOnly.format(asDate(t));
+export const day = (t: number) => dayOnly.format(asDate(t));
+export const dayAndTime = (t: number) => dayHour.format(asDate(t));
+export const short = (t: number) =>
+  asDate(t).toDateString() === new Date().toDateString() ? hourMinute.format(asDate(t)) : day(t);
+export const plural = (n: number, word: string, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
 export const secs = (s?: number | null) => (s == null ? "–" : `${s.toFixed(1)} s`);
 
 const pad = (n: number) => String(n).padStart(2, "0");

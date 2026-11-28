@@ -2,17 +2,13 @@
 // Decoys: how often each fake credential was sent out, as a tick meter.
 // Durations: seconds per scan as a smooth line, with a dot per scan coloured by verdict.
 // useTip is the small hover tooltip every chart shares; it flips near the right edge.
-// ORDER and plural are shared helpers for the overview files.
+// Every chart here reads only real scan data from the overview endpoint.
 import { useRef, useState, type MouseEvent } from "react";
-import type { Overview as Data, Verdict } from "./api";
-import { VERDICT, visible } from "./ui";
-import { short } from "./ScanTable";
+import type { Overview as Data } from "./api";
+import { VERDICT, VERDICT_ORDER, dayAndTime, plural, short, visible } from "./ui";
 
-export const ORDER: Verdict[] = ["BLOCK", "WARN", "ALLOW", "INCONCLUSIVE", "ERROR"];
 
-export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-const dayTime = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 export function useTip() {
   const ref = useRef<HTMLDivElement>(null);
@@ -77,7 +73,7 @@ export function Durations({ data }: { data: Data }) {
   const y = (s: number) => H - B - (s / max) * (H - B - T);
   const xy = pts.map((p, i) => [x(i), y(p.seconds!)] as [number, number]);
   const line = smooth(xy);
-  const present = ORDER.filter((v) => pts.some((p) => p.verdict === v));
+  const present = VERDICT_ORDER.filter((v) => pts.some((p) => p.verdict === v));
 
   return (
     <section className="panel" aria-label="Scan duration">
@@ -113,7 +109,7 @@ export function Durations({ data }: { data: Data }) {
             </>}
             {pts.map((p, i) => (
               <a key={p.id} href={`#/scan/${p.id}`}
-                {...tip.bind(`${p.label}, ${VERDICT[p.verdict].label}, ${p.seconds!.toFixed(1)} s, ${dayTime.format(new Date(p.time * 1000))}`)}>
+                {...tip.bind(`${p.label}, ${VERDICT[p.verdict].label}, ${p.seconds!.toFixed(1)} s, ${dayAndTime(p.time)}`)}>
                 <circle cx={x(i)} cy={y(p.seconds!)} r={12} className="dot-hit" />
                 <circle cx={x(i)} cy={y(p.seconds!)} r={4.5} className={`dot tone-${VERDICT[p.verdict].tone}`} />
               </a>

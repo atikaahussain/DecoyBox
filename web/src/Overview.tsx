@@ -6,9 +6,9 @@
 import { useEffect, useState } from "react";
 import { api, type Overview as Data } from "./api";
 import { CountUp } from "./motion";
-import { Stamp, VERDICT, visible } from "./ui";
+import { Stamp, VERDICT, VERDICT_ORDER, plural, visible } from "./ui";
 import { Welcome } from "./Launcher";
-import { Decoys, Durations, ORDER, plural, useTip } from "./Charts";
+import { Decoys, Durations, useTip } from "./Charts";
 import { Paths } from "./Paths";
 
 const KIND_TONE: Record<string, string> = { leak: "red", block: "red", warn: "amber", allow: "green", inconclusive: "gray", error: "muted" };
@@ -36,11 +36,11 @@ function Dashboard({ data }: { data: Data }) {
       <Stats data={data} intro={intro} />
       <div className="ov-row">
         <Paths data={data} />
-        <Decoys data={data} />
+        <Activity data={data} />
       </div>
       <div className="ov-row">
         <Durations data={data} />
-        <Activity data={data} />
+        <Decoys data={data} />
       </div>
     </div>
   );
@@ -53,7 +53,7 @@ function Stats({ data, intro }: { data: Data; intro: boolean }) {
   const sent = data.decoys.reduce((n, d) => n + d.sent, 0);
   const filesPlanted = data.decoys.filter((d) => d.kind === "file").reduce((n, d) => n + d.planted, 0);
   const opened = data.decoys.reduce((n, d) => n + d.opened, 0);
-  const segs = ORDER.filter((v) => data.verdicts[v]).map((v) => ({ v, n: data.verdicts[v]!, ...VERDICT[v] }));
+  const segs = VERDICT_ORDER.filter((v) => data.verdicts[v]).map((v) => ({ v, n: data.verdicts[v]!, ...VERDICT[v] }));
   const pct = (n: number, of: number) => (of ? Math.round((n / of) * 100) : 0);
   const cells = [
     { label: "Blocked", value: blocked, of: data.total, unit: "scans", tone: "red" },

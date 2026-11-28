@@ -86,7 +86,7 @@ function Stats({ data, intro }: { data: Data; intro: boolean }) {
             <CountUp value={c.value} animate={intro} />
             {c.of > 0 && <span className="stat-of">/ {c.of} {c.unit}</span>}
           </span>
-          <span className="stat-bar" aria-hidden="true"><i className={`tone-${c.tone}`} style={{ width: `${c.of ? pct(c.value, c.of) : 100}%` }} /></span>
+          {c.of > 0 && <span className="stat-bar" aria-hidden="true"><i className={`tone-${c.tone}`} style={{ width: `${pct(c.value, c.of)}%` }} /></span>}
         </div>
       ))}
     </section>

@@ -105,7 +105,7 @@ export function Durations({ data }: { data: Data }) {
             </>}
             {pts.length > 0 && <>
               <text x={x(0)} y={H - 6} className="axis" textAnchor="start">{short(pts[0].time)}</text>
-              <text x={x(pts.length - 1)} y={H - 6} className="axis" textAnchor="end">{short(pts[pts.length - 1].time)}</text>
+              {pts.length > 1 && <text x={x(pts.length - 1)} y={H - 6} className="axis" textAnchor="end">{short(pts[pts.length - 1].time)}</text>}
             </>}
             {pts.map((p, i) => (
               <a key={p.id} href={`#/scan/${p.id}`}

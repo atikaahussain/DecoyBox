@@ -1,7 +1,8 @@
-"""Usage:
-  python -m decoybox.cli --file samples/dist/direct-0.1.tar.gz
-  python -m decoybox.cli --name six --version 1.16.0
-"""
+# Command-line entry point and the full analysis pipeline.
+# Usage: python -m decoybox.cli --file pkg.tar.gz   or   --name six --version 1.16.0
+# analyse() plants fresh decoys, runs the static scan, runs the sandbox, then looks for theft.
+# The web dashboard calls analyse() too, so both produce exactly the same report.
+# Each result is saved to the scan history and printed as a plain-text report.
 import argparse
 import tempfile
 import time
@@ -10,17 +11,22 @@ from pathlib import Path
 from . import decoys, detector, downloader, report, sandbox, static_scan
 
 
-def analyse(path, wait=10):
+def analyse(path, wait=10, name=None, version=None, on_stage=lambda stage: None):
     start = time.time()
     items = decoys.generate()
+    on_stage("static")
     static = static_scan.scan(path)
+    on_stage("sandbox")
     run = sandbox.run(path, items, wait)
+    on_stage("detect")
     leaks = detector.find_leaks(run["events"], items)
     reads = detector.find_file_reads(run["trace"], items, sandbox.HOME)
-    result = {"package": Path(path).name, "status": run["status"], "leaks": leaks,
-              "reads": reads, "events": run["events"], "static": static,
-              "seconds": time.time() - start}
-    result["verdict"] = report.verdict(run["status"], leaks, reads, run["events"], static)
+    result = {"package": Path(path).name, "name": name, "version": version, "wait": wait,
+              "status": run["status"], "leaks": leaks, "reads": reads, "events": run["events"],
+              "static": static, "seconds": time.time() - start,
+              "decoys": [{k: d[k] for k in ("id", "name", "kind", "location")} for d in items]}
+    result["verdict"], result["reasons"] = report.judge(run["status"], leaks, reads,
+                                                        run["events"], static)
     return result
 
 
@@ -35,7 +41,7 @@ def main():
         p.error("give --file, or both --name and --version")
     with tempfile.TemporaryDirectory() as tmp:
         path = a.file or downloader.download(a.name, a.version, tmp)
-        result = analyse(path, a.wait)
+        result = analyse(path, a.wait, a.name, a.version)
     report.save(result)
     print(report.to_text(result))
 

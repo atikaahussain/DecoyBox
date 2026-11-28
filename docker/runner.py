@@ -1,8 +1,12 @@
-"""Runs INSIDE the sandbox: install the package, import it, wait, save the status."""
+# Runs inside the sandbox container, never on your own machine.
+# It installs the package with pip (no dependencies, no internet), then imports every module.
+# After importing it waits a few seconds so delayed or background code also gets to run.
+# Both steps run under strace, which records every file the package tries to open.
+# The final line it prints (RESULT:...) hands the status and file trace back to the host.
 import json
+import os
 import subprocess
 import sys
-import time
 from importlib.metadata import distributions
 from pathlib import Path
 
@@ -11,8 +15,6 @@ site = "/tmp/site"
 
 
 def traced(label, cmd, env_extra=None):
-    """Run a command under strace so that file opens are logged."""
-    import os
     full = ["strace", "-f", "-e", "trace=open,openat,openat2", "-s", "300",
             "-o", f"/tmp/{label}.trace", *cmd]
     try:
@@ -39,7 +41,6 @@ if status["installed"]:
                 modules.add(top)
             elif len(f.parts) == 1 and f.suffix == ".py":
                 modules.add(f.stem)
-    # Sleep inside the same process so that background threads get time to run.
     code = ("import importlib,sys,time\n"
             "for m in sys.argv[2:]: importlib.import_module(m)\n"
             "time.sleep(int(sys.argv[1]))")
@@ -49,7 +50,6 @@ if status["installed"]:
             {"PYTHONPATH": site})
         status["errors"] += "" if status["imported"] else err
 
-# Hand results to the host through stdout (last line).
 traces = "".join(p.read_text(errors="replace") for p in Path("/tmp").glob("*.trace"))
 lines = [l for l in traces.splitlines() if "/home/victim/" in l]
 print("RESULT:" + json.dumps({"status": status, "trace": "\n".join(lines)}))

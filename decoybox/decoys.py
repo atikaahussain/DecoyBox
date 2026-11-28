@@ -1,4 +1,8 @@
-"""Creates fake credentials. Every run gets new random values, so a hit is traceable."""
+# Creates the fake credentials (decoys) planted in every sandbox run.
+# Four live in environment variables, three in files such as ~/.aws/credentials.
+# Each run gets brand-new random values plus a short ID, so any hit is traceable.
+# The random 'secret' part is what the detector later searches for in traffic.
+# The values look real but are worthless; they unlock nothing.
 import secrets
 import string
 import uuid
@@ -10,7 +14,6 @@ def _rand(n, alphabet=string.ascii_letters + string.digits):
 
 
 def generate():
-    """Return a list of decoys. 'secret' is the unique part that the tripwire searches for."""
     items = []
 
     def add(name, kind, location, template="{}", secret=None):

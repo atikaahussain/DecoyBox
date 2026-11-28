@@ -1,4 +1,8 @@
-"""Tests that need no Docker: detector, tripwire and static scanner."""
+# Tests that need no Docker: detector, tripwire and static scan.
+# Each sample package is imported on this machine with a local tripwire as its proxy.
+# Only the project's own harmless samples are ever run like this, never PyPI packages.
+# Expected misses (reversed, datebomb) and the clean sample must produce no leak.
+# Run with: python -m pytest -q
 import json
 import os
 import subprocess
@@ -20,7 +24,6 @@ def built():
     subprocess.run([sys.executable, str(ROOT / "samples" / "build.py")], check=True)
 
 
-# Only OUR OWN harmless samples are run here. Never do this with a PyPI package.
 @pytest.mark.parametrize("name,expected", [
     ("direct", True), ("b64", True), ("filesteal", True), ("delayed", True),
     ("hidden", True), ("reversed", False), ("datebomb", False), ("benign", False)])
@@ -34,6 +37,7 @@ def test_sample(tmp_path, name, expected):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     proxy = f"http://127.0.0.1:{server.server_port}"
     env = {**decoys.env_vars(items), "HOME": str(tmp_path / "home"),
+           "USERPROFILE": str(tmp_path / "home"),
            "PATH": os.environ["PATH"], "DECOYBOX_LAB": "1",
            "http_proxy": proxy, "PYTHONPATH": str(tmp_path / f"{name}-0.1")}
     if "SYSTEMROOT" in os.environ:

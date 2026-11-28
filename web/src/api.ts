@@ -1,0 +1,107 @@
+// Types for everything the server sends, and one small function per API call.
+// call() always sends JSON and turns any server error into a readable message.
+// A network failure becomes: Cannot reach the DecoyBox API. Is the server running?
+// The browser only ever talks to its own server (/api/...), never to anything else.
+// Field names match the Python side exactly (see decoybox/web.py and views.py).
+export type Verdict = "BLOCK" | "WARN" | "ALLOW" | "INCONCLUSIVE" | "ERROR";
+
+export type ScanSummary = {
+  id: number;
+  time: number;
+  package: string;
+  name: string | null;
+  version: string | null;
+  source: "pypi" | "sample" | null;
+  verdict: Verdict;
+  leaks: number;
+  reads: number;
+  requests: number;
+  static_flagged: boolean;
+  seconds: number | null;
+  error: string | null;
+};
+
+export type NetEvent = {
+  time: number;
+  source_ip: string;
+  method: string;
+  url: string;
+  headers: Record<string, string>;
+  body: string;
+};
+
+export type Leak = { decoy_id: string; decoy: string; encoding: string; time: number; destination: string };
+export type Read = { decoy_id: string; decoy: string; path: string };
+export type Decoy = { id: string; name: string; kind: "env" | "file"; location: string };
+export type Reason = { level: "block" | "warn" | "info"; text: string };
+
+export type Scan = {
+  id: number;
+  time: number;
+  package: string;
+  name?: string | null;
+  version?: string | null;
+  source?: "pypi" | "sample";
+  verdict: Verdict;
+  wait?: number;
+  seconds?: number;
+  status?: { installed: boolean; imported: boolean; errors: string };
+  leaks?: Leak[];
+  reads?: Read[];
+  events?: NetEvent[];
+  static?: { flagged: boolean; findings: { file: string; line: number; rule: string }[] };
+  decoys?: Decoy[];
+  reasons?: Reason[];
+  error?: string;
+  failed_stage?: string;
+};
+
+export type Job = {
+  id: string;
+  name: string;
+  version: string;
+  sample: boolean;
+  state: "running" | "done" | "failed";
+  stage: "download" | "static" | "sandbox" | "detect";
+  started: number;
+  finished: number | null;
+  scan_id: number | null;
+  verdict: Verdict | null;
+  error: string | null;
+};
+
+export type Status = { sandbox: boolean; samples: string[] };
+
+export type Overview = {
+  total: number;
+  verdicts: Partial<Record<Verdict, number>>;
+  decoys: { name: string; kind: "env" | "file"; planted: number; opened: number; sent: number }[];
+  hosts: { host: string; requests: number; leaks: number }[];
+  paths: { label: string; host: string; requests: number; leaks: number }[];
+  timeline: { id: number; time: number; verdict: Verdict; seconds: number | null; label: string }[];
+  activity: { scan_id: number; time: number; kind: string; label: string; text: string }[];
+};
+
+async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, { ...init, headers: { "Content-Type": "application/json" } });
+  } catch {
+    throw new Error("Cannot reach the DecoyBox API. Is the server running?");
+  }
+  const body = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(typeof body?.detail === "string" ? body.detail : `Request failed (HTTP ${res.status}).`);
+  }
+  return body as T;
+}
+
+export const api = {
+  scans: () => call<ScanSummary[]>("/api/scans"),
+  scan: (id: number) => call<Scan>(`/api/scans/${id}`),
+  job: () => call<Job | null>("/api/jobs/current"),
+  status: () => call<Status>("/api/status"),
+  overview: () => call<Overview>("/api/overview"),
+  start: (body: { name: string; version: string } | { sample: string }) =>
+    call<Job>("/api/scans", { method: "POST", body: JSON.stringify(body) }),
+};

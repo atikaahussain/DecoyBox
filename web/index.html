@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- The single HTML page the dashboard runs in. -->
+<!-- React mounts into the #root element; main.tsx is the entry point. -->
+<!-- No inline scripts or styles, so the strict Content-Security-Policy can block injected code. -->
+<!-- color-scheme is dark so browser controls such as scrollbars match the interface. -->
+<!-- The favicon is the DecoyBox mark: a cyan box with a bait square inside. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>DecoyBox</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

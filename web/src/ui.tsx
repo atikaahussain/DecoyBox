@@ -1,5 +1,5 @@
 // Small shared pieces used on every page.
-// VERDICT holds each verdict's label, colour and one-line meaning; Icon draws a line icon.
+// VERDICT holds each verdict's label, colour and meaning; Icon draws line icons, Mark the logo.
 // visible() makes hidden or direction-changing characters in captured data readable as codes.
 // One home for formatters (times, durations, plurals), Stamp timestamps and the copy button.
 // Swap crossfades between icons or labels so a change reads as a morph, not a glitch.
@@ -30,6 +30,19 @@ export function Icon({ path, size = 16 }: { path: string; size?: number }) {
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor"
       strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={path} />
+    </svg>
+  );
+}
+
+export function Mark({ size = 22 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" stroke="currentColor"
+      strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+      <path d="M32 5 55 18.5v27L32 59 9 45.5v-27zM9 18.5 32 32l23-13.5M32 32v27" strokeWidth="6" />
+      <path d="M17 33.5 25 38v8l-8-4.5z" fill="currentColor" strokeWidth="2" />
+      <path d="M44 27v15" strokeWidth="2.5" />
+      <circle cx="44" cy="25" r="3" fill="currentColor" stroke="none" />
+      <circle cx="44" cy="44" r="3" fill="currentColor" stroke="none" />
     </svg>
   );
 }

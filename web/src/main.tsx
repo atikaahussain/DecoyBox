@@ -15,7 +15,7 @@ import "./overview.css";
 import "./report.css";
 import "./responsive.css";
 import { api, type Job, type ScanSummary, type Status } from "./api";
-import { Icon, day, plural, visible } from "./ui";
+import { Icon, Mark, day, plural, visible } from "./ui";
 import { installSpotlight, useSlider } from "./motion";
 import { Report } from "./Report";
 import { ScanLauncher } from "./Launcher";
@@ -83,10 +83,7 @@ function App() {
     <>
       <header className="topbar">
         <a className="brand" href="#/">
-          <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
-            <rect x="2.5" y="2.5" width="11" height="11" fill="none" stroke="currentColor" />
-            <rect x="6.75" y="6.75" width="2.5" height="2.5" fill="currentColor" />
-          </svg>
+          <Mark size={22} />
           <span className="wordmark"><b>DECOY</b>BOX</span>
         </a>
         <nav className="tabs slider" aria-label="Sections" ref={tabsRef}>

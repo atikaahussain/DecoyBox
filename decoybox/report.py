@@ -20,7 +20,7 @@ def judge(status, leaks, reads, events, static):
         paths = ", ".join(r["path"] for r in reads)
         reasons.append({"level": "warn", "text": f"Decoy credential file opened: {paths}"})
     if events:
-        text = f"{len(events)} outbound network request(s) attempted"
+        text = f"{len(events)} outbound network request{'' if len(events) == 1 else 's'} attempted"
         https = sum(e["method"] == "CONNECT" for e in events)
         if https:
             text += f", {https} over HTTPS (content not visible)"
@@ -43,9 +43,6 @@ def judge(status, leaks, reads, events, static):
                     "request or static flag observed. This is not proof of safety."})
     return "ALLOW", reasons
 
-
-def verdict(status, leaks, reads, events, static):
-    return judge(status, leaks, reads, events, static)[0]
 
 
 def to_text(r):

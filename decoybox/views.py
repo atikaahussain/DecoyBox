@@ -30,17 +30,14 @@ def _digest(r):
 
 def _rows(order="DESC", limit=-1):
     con = report.connect()
-    rows = con.execute(f"SELECT id, time, package, verdict FROM scans ORDER BY id {order} LIMIT ?",
+    rows = con.execute(f"SELECT id, time, package, verdict, report FROM scans ORDER BY id {order} LIMIT ?",
                        (limit,)).fetchall()
-    key = str(report.DB)
-    missing = [r[0] for r in rows if (key, r[0]) not in _digests]
-    for i in range(0, len(missing), 500):
-        part = missing[i:i + 500]
-        sql = f"SELECT id, report FROM scans WHERE id IN ({','.join('?' * len(part))})"
-        for id, data in con.execute(sql, part):
-            _digests[(key, id)] = _digest(json.loads(data))
     con.close()
-    return [(id, t, pkg, verdict, _digests[(key, id)]) for id, t, pkg, verdict in rows]
+    key = str(report.DB)
+    for id, *_, data in rows:
+        if (key, id) not in _digests:
+            _digests[(key, id)] = _digest(json.loads(data))
+    return [(id, t, pkg, verdict, _digests[(key, id)]) for id, t, pkg, verdict, _ in rows]
 
 
 def _fetch(scan_id):

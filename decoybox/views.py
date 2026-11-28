@@ -102,7 +102,7 @@ def overview():
         elif d["leaks"]:
             continue
         else:
-            text = "Nothing observed during the run" if verdict == "ALLOW" else (d["reason"] or verdict.title())
+            text = "Clean run" if verdict == "ALLOW" else (d["reason"] or verdict.title())
         activity.append({"scan_id": id, "time": t, "kind": verdict.lower(), "label": label, "text": text})
 
     return {"total": len(rows), "verdicts": verdicts,

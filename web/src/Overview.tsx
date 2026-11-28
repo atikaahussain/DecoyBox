@@ -60,7 +60,8 @@ function Stats({ data, intro }: { data: Data; intro: boolean }) {
     { label: "Blocked", value: blocked, of: data.total, unit: "scans", tone: "red" },
     { label: "Decoys sent out", value: sent, of: planted, unit: "planted", tone: "red" },
     { label: "Decoy files opened", value: opened, of: filesPlanted, unit: "planted", tone: "amber" },
-    { label: "Hosts contacted", value: data.hosts.length, of: 0, unit: "", tone: "cyan" },
+    { label: "Hosts contacted", value: data.hosts.length, of: 0, unit: "", tone: "cyan",
+      sub: data.hosts[0] && (data.hosts.length > 1 ? `${data.hosts[0].host} and ${data.hosts.length - 1} more` : data.hosts[0].host) },
   ];
   return (
     <section className="panel stats" aria-label="At a glance">
@@ -87,7 +88,7 @@ function Stats({ data, intro }: { data: Data; intro: boolean }) {
             <CountUp value={c.value} animate={intro} />
             {c.of > 0 && <span className="stat-of">/ {c.of} {c.unit}</span>}
           </span>
-          {c.of > 0 && <span className="stat-bar" aria-hidden="true"><i className={`tone-${c.tone}`} style={{ width: `${pct(c.value, c.of)}%` }} /></span>}
+          {"sub" in c && c.sub && <span className="stat-sub ident">{visible(c.sub)}</span>}
         </div>
       ))}
     </section>
@@ -104,7 +105,7 @@ function Activity({ data }: { data: Data }) {
   return (
     <section className="panel" aria-label="Recent activity">
       <div className="panel-head">
-        <div><h2>Recent activity</h2><p className="panel-sub">Latest findings, newest first</p></div>
+        <h2>Recent activity</h2>
         <a className="panel-link" href="#/scans">All scans</a>
       </div>
       <ol className="activity">
@@ -113,7 +114,7 @@ function Activity({ data }: { data: Data }) {
             <a href={`#/scan/${a.scan_id}`}>
               <WireGlyph state={KIND_WIRE[a.kind] ?? "unset"} />
               <span className="act-body">
-                <span className="act-text">{visible(a.text)}</span>
+                <span className={`act-text ${a.kind === "allow" ? "is-quiet" : ""}`}>{visible(a.text)}</span>
                 <span className="act-meta"><span className="ident">{visible(a.label)}</span><Stamp t={a.time} /></span>
               </span>
             </a>

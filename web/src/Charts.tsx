@@ -1,14 +1,11 @@
 // Smaller overview charts, drawn as plain SVG and HTML with no chart library.
 // Decoys: how often each fake credential was sent out, as a tick meter.
-// Durations: seconds per scan as a smooth line, with a dot per scan coloured by verdict.
+// Durations: seconds per scan as a smooth line; dots are neutral and only the slowest scan is marked.
 // useTip is the small hover tooltip every chart shares; it flips near the right edge.
 // Every chart here reads only real scan data from the overview endpoint.
 import { useRef, useState, type MouseEvent } from "react";
 import type { Overview as Data } from "./api";
-import { VERDICT, VERDICT_ORDER, dayAndTime, plural, short, visible } from "./ui";
-
-
-
+import { VERDICT, dayAndTime, plural, short, visible } from "./ui";
 
 export function useTip() {
   const ref = useRef<HTMLDivElement>(null);
@@ -75,15 +72,13 @@ export function Durations({ data }: { data: Data }) {
   const y = (s: number) => H - B - (s / max) * (H - B - T);
   const xy = pts.map((p, i) => [x(i), y(p.seconds!)] as [number, number]);
   const line = smooth(xy);
-  const present = VERDICT_ORDER.filter((v) => pts.some((p) => p.verdict === v));
+  const slow = pts.reduce((m, p, i) => (p.seconds! > pts[m].seconds! ? i : m), 0);
 
   return (
     <section className="panel" aria-label="Scan duration">
       <div className="panel-head">
-        <div><h2>Scan duration</h2><p className="panel-sub">Seconds per scan, oldest first</p></div>
-        <ul className="legend legend-inline">
-          {present.map((v) => <li key={v}><span className={`square tone-${VERDICT[v].tone}`} aria-hidden="true" />{VERDICT[v].label}</li>)}
-        </ul>
+        <h2>Scan duration</h2>
+        {pts.length > 0 && <span className="note">Slowest <span className="tone-cyan">{pts[slow].seconds!.toFixed(1)} s</span>, {visible(pts[slow].label)}</span>}
       </div>
       <div className="chart" ref={tip.ref}>
         <div className="chart-scroll">
@@ -113,7 +108,7 @@ export function Durations({ data }: { data: Data }) {
               <a key={p.id} href={`#/scan/${p.id}`}
                 {...tip.bind(`${p.label}, ${VERDICT[p.verdict].label}, ${p.seconds!.toFixed(1)} s, ${dayAndTime(p.time)}`)}>
                 <circle cx={x(i)} cy={y(p.seconds!)} r={12} className="dot-hit" />
-                <circle cx={x(i)} cy={y(p.seconds!)} r={4.5} className={`dot tone-${VERDICT[p.verdict].tone}`} />
+                <circle cx={x(i)} cy={y(p.seconds!)} r={4.5} className={`dot ${i === slow ? "is-slow" : ""}`} />
               </a>
             ))}
           </svg>

@@ -2,19 +2,14 @@
 // Verdict filters and the top-bar search narrow the rows instantly, without a server call.
 // Each row shows the verdict, package, version, a short evidence summary, duration and time.
 // Pointing at a row starts loading its report, so opening it feels instant.
-// The newest scans come first; a finished scan's row flashes once so it is easy to spot.
-import { useState } from "react";
+// Rows are grouped under a day heading, newest first; a finished scan's row flashes once.
+import { Fragment, useState } from "react";
 import type { Job, ScanSummary, Verdict } from "./api";
-import { Stamp, VERDICT, VerdictMark, plural, secs, visible } from "./ui";
+import { VERDICT, VerdictMark, clock, day, plural, secs, visible } from "./ui";
 import { useSlider } from "./motion";
 import { loadScan } from "./Report";
 
 const FILTERS: ("ALL" | Verdict)[] = ["ALL", "BLOCK", "WARN", "ALLOW", "INCONCLUSIVE", "ERROR"];
-
-
-
-
-
 function evidence(s: ScanSummary) {
   if (s.verdict === "ERROR") return <span className="dim">{s.error ?? "Analysis failed"}</span>;
   const parts: [string, string][] = [];
@@ -22,7 +17,7 @@ function evidence(s: ScanSummary) {
   if (s.reads) parts.push([`${plural(s.reads, "decoy file")} opened`, "tone-amber"]);
   if (s.requests) parts.push([plural(s.requests, "request"), ""]);
   if (s.static_flagged) parts.push(["static flag", ""]);
-  if (!parts.length) return <span className="dim">Nothing observed</span>;
+  if (!parts.length) return <span className="dim">Clean run</span>;
   return <span className="evidence">{parts.map(([t, c], i) => <span key={i} className={c}>{t}</span>)}</span>;
 }
 
@@ -61,11 +56,15 @@ export function ScanTable({ scans, loadError, query, job }: {
         <div className="table-wrap">
           <table className="table history">
             <thead>
-              <tr><th>Verdict</th><th>Package</th><th>Version</th><th>Evidence</th><th className="num">Duration</th><th className="num">Scanned</th></tr>
+              <tr><th>Verdict</th><th>Package</th><th>Version</th><th>Evidence</th><th className="num">Duration</th><th className="num">Time</th></tr>
             </thead>
             <tbody>
-              {shown.map((s) => (
-                <tr key={s.id} className={`clickable ${s.id === job?.scan_id && job?.state !== "running" ? "is-new" : ""}`}
+              {shown.map((s, i) => (
+                <Fragment key={s.id}>
+                {(i === 0 || day(s.time) !== day(shown[i - 1].time)) && (
+                  <tr className="day-row"><th colSpan={6} scope="colgroup">{day(s.time)}</th></tr>
+                )}
+                <tr className={`clickable ${s.id === job?.scan_id && job?.state !== "running" ? "is-new" : ""}`}
                   onClick={() => (location.hash = `#/scan/${s.id}`)} onPointerEnter={() => loadScan(s.id).catch(() => {})}>
                   <td><VerdictMark verdict={s.verdict} /></td>
                   <td>
@@ -75,8 +74,9 @@ export function ScanTable({ scans, loadError, query, job }: {
                   <td className="ident dim">{s.version ? visible(s.version) : "–"}</td>
                   <td>{evidence(s)}</td>
                   <td className="num">{secs(s.seconds)}</td>
-                  <td className="num"><Stamp t={s.time} /></td>
+                  <td className="num dim">{clock(s.time)}</td>
                 </tr>
+                </Fragment>
               ))}
             </tbody>
           </table>

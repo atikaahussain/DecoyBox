@@ -64,7 +64,7 @@ function Stats({ data, intro }: { data: Data; intro: boolean }) {
   ];
   return (
     <section className="panel stats" aria-label="At a glance">
-      <div className="stat">
+      <div className="stat is-lit">
         <span className="caps">Scans</span>
         <span className="stat-value"><CountUp value={data.total} animate={intro} /></span>
         <div className="chart" ref={tip.ref}>
@@ -81,7 +81,7 @@ function Stats({ data, intro }: { data: Data; intro: boolean }) {
         </span>
       </div>
       {cells.map((c) => (
-        <div key={c.label} className="stat">
+        <div key={c.label} className={`stat ${c.tone === "cyan" ? "is-lit" : ""}`}>
           <span className="caps">{c.label}</span>
           <span className="stat-value">
             <CountUp value={c.value} animate={intro} />

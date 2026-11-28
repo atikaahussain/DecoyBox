@@ -4,6 +4,7 @@
 
 Detects Python packages that try to steal credentials, before you install them.
 
+[![CI](https://github.com/atikaahussain/DecoyBox/actions/workflows/ci.yml/badge.svg)](https://github.com/atikaahussain/DecoyBox/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.12%2B-3776AB)
 ![Node](https://img.shields.io/badge/node-20%2B-339933)
 ![Docker](https://img.shields.io/badge/docker-required-2496ED)
@@ -63,6 +64,17 @@ python -m decoybox.cli --name six --version 1.16.0
 python -m decoybox.cli --file samples/dist/direct-0.1.tar.gz
 ```
 
+## Read-only demo
+
+The dashboard has a demo build that shows real scan results without a server or Docker, for public hosting.
+
+```bash
+python scripts/export_demo.py     # export the local scan history to web/src/demo.json
+cd web && npm run build:demo      # static site in web/dist, scanning switched off
+```
+
+To host it on Vercel, import the repository. `vercel.json` already sets the build command, output folder and security headers.
+
 ## Testing
 
 ```bash
@@ -93,7 +105,8 @@ docker/     sandbox image and in-container runner
 web/        React dashboard
 samples/    harmless test packages
 tests/      unit tests, API tests and the evaluation
-docs/       project report
+docs/       project report and logo
+scripts/    demo data export
 ```
 
 ## Security

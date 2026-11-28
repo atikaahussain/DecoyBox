@@ -50,7 +50,9 @@ body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1;
 body::before {
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800' fill='none' stroke='rgb(170,195,225)' stroke-opacity='0.1' stroke-width='1'%3E%3Ccircle cx='400' cy='400' r='380'/%3E%3Cellipse cx='400' cy='400' rx='380' ry='130'/%3E%3Cellipse cx='400' cy='400' rx='380' ry='260'/%3E%3Cellipse cx='400' cy='400' rx='130' ry='380'/%3E%3Cellipse cx='400' cy='400' rx='260' ry='380'/%3E%3Cpath d='M20 400h760M400 20v760'/%3E%3C/svg%3E") no-repeat calc(100% + 180px) -120px / 820px 820px,
-    radial-gradient(circle 540px at calc(100% - 240px) 300px, rgba(110, 150, 195, 0.2), rgba(70, 105, 150, 0.07) 50%, transparent 72%);
+    radial-gradient(circle 560px at calc(100% - 240px) 300px, rgba(79, 209, 217, 0.13), rgba(60, 120, 150, 0.06) 50%, transparent 72%),
+    radial-gradient(ellipse 900px 600px at -10% 110%, rgba(30, 110, 120, 0.16), transparent 70%),
+    radial-gradient(ellipse 700px 420px at 30% -20%, rgba(90, 120, 170, 0.08), transparent 70%);
 }
 body::after {
   background: radial-gradient(rgba(170, 190, 220, 0.07) 1px, transparent 1.4px) 0 0 / 24px 24px;

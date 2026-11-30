@@ -74,12 +74,12 @@ function Stats({ data, intro }: { data: Data; intro: boolean }) {
     { label: "Blocked", value: blocked, of: data.total, unit: "scans", tone: "red" },
     { label: "Decoys sent out", value: sent, of: planted, unit: "planted", tone: "red" },
     { label: "Decoy files opened", value: opened, of: filesPlanted, unit: "planted", tone: "amber" },
-    { label: "Hosts contacted", value: data.hosts.length, of: 0, unit: "", tone: "cyan",
+    { label: "Hosts contacted", value: data.hosts.length, of: 0, unit: "", tone: "gray",
       sub: data.hosts[0] && (data.hosts.length > 1 ? `${data.hosts[0].host} and ${data.hosts.length - 1} more` : data.hosts[0].host) },
   ];
   return (
     <section className="panel stats" aria-label="At a glance">
-      <div className="stat is-lit">
+      <div className="stat stat-primary">
         <span className="caps">Scans</span>
         <span className="stat-value"><CountUp value={data.total} animate={intro} /></span>
         <div className="chart" ref={tip.ref}>
@@ -96,7 +96,7 @@ function Stats({ data, intro }: { data: Data; intro: boolean }) {
         </span>
       </div>
       {cells.map((c) => (
-        <div key={c.label} className={`stat ${c.tone === "cyan" ? "is-lit" : ""}`}>
+        <div key={c.label} className="stat">
           <span className="caps">{c.label}</span>
           <span className="stat-value">
             <CountUp value={c.value} animate={intro} />

@@ -10,26 +10,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DecoyBox</title>
 <style>
-  :root { --bg: #0f141b; --panel: #19202a; --line: #2a3442; --text: #e8ecf2; --dim: #a3adbd; --cyan: #3dd6e0; --red: #ef5458; --amber: #e8a33d; --green: #4cc38a; --gray: #8792a4; }
+  :root {
+    --bg: #142030;
+    --panel: #203644;
+    --line: rgba(134, 163, 179, 0.25);
+    --text: #E9D8C8;
+    --dim: #86A3B3;
+    --accent: #FF5B8D;
+    --red: #FF5B8D;
+    --amber: #e5a93c;
+    --green: #2eb872;
+    --gray: #86A3B3;
+    --radius: 4px;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, "Segoe UI", sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 80px; }
-  h1 { margin: 0; font-size: 32px; font-weight: 600; letter-spacing: -0.02em; }
-  h2 { margin: 48px 0 12px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
-  p { margin: 8px 0; }
-  .lead { font-size: 18px; color: var(--dim); }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, -apple-system, sans-serif; }
+  main { max-width: 65ch; margin: 0 auto; padding: 56px 24px 80px; }
+  h1 { margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.035em; color: var(--text); }
+  h2 { margin: 48px 0 12px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+  p { margin: 12px 0; max-width: 65ch; line-height: 1.6; }
+  .lead { font-size: 18px; line-height: 1.5; color: var(--dim); }
   ol, ul { margin: 0; padding-left: 20px; }
   li { margin: 8px 0; }
-  li::marker { color: var(--cyan); }
+  li::marker { color: var(--accent); }
   b { font-weight: 600; }
-  code { font: 13px ui-monospace, Consolas, monospace; color: var(--cyan); }
-  pre { margin: 8px 0; padding: 14px 16px; background: var(--panel); border-radius: 8px; overflow-x: auto; font: 13px/1.7 ui-monospace, Consolas, monospace; }
-  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  code { font: 13px ui-monospace, Consolas, monospace; color: var(--text); }
+  pre { margin: 12px 0; padding: 14px 16px; background: var(--panel); border: 0; border-radius: var(--radius); overflow-x: auto; font: 13px/1.7 ui-monospace, Consolas, monospace; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
   td, th { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-  th { font-size: 12px; font-weight: 600; color: var(--dim); }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
-  .stat { background: var(--panel); border-radius: 8px; padding: 14px 16px; }
-  .stat b { display: block; font-size: 28px; font-weight: 300; }
+  th { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .stat { background: var(--panel); border: 0; border-radius: var(--radius); padding: 16px; }
+  .stat b { display: block; font-size: 32px; font-weight: 700; letter-spacing: -0.03em; color: var(--text); }
   .stat span { color: var(--dim); font-size: 13px; }
   .red { color: var(--red); } .amber { color: var(--amber); } .green { color: var(--green); } .gray { color: var(--gray); }
   @media (max-width: 600px) { .stats { grid-template-columns: 1fr; } }
@@ -38,13 +50,13 @@
 </head>
 <body>
 <main>
-  <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="#3dd6e0" stroke-linejoin="round" stroke-linecap="round">
+  <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="#FF5B8D" stroke-linejoin="round" stroke-linecap="round">
     <path d="M32 5 55 18.5v27L32 59 9 45.5v-27z" stroke-width="6"/>
     <path d="M9 18.5 32 32l23-13.5M32 32v27" stroke-width="6"/>
-    <path d="M17 33.5 25 38v8l-8-4.5z" fill="#3dd6e0" stroke-width="2"/>
+    <path d="M17 33.5 25 38v8l-8-4.5z" fill="#FF5B8D" stroke-width="2"/>
     <path d="M44 27v15" stroke-width="2.5"/>
-    <circle cx="44" cy="25" r="3" fill="#3dd6e0" stroke="none"/>
-    <circle cx="44" cy="44" r="3" fill="#3dd6e0" stroke="none"/>
+    <circle cx="44" cy="25" r="3" fill="#FF5B8D" stroke="none"/>
+    <circle cx="44" cy="44" r="3" fill="#FF5B8D" stroke="none"/>
   </svg>
   <h1>DecoyBox</h1>
   <p class="lead">Finds out whether a Python package tries to steal your passwords and keys, before you install it.</p>

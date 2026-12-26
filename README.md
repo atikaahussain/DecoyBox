@@ -11,14 +11,14 @@ Checks Python and npm packages for known malware, invented names and risky new r
 
 In 2026, trusted packages such as axios, lightning, agent-framework and pymilvus were hijacked to steal credentials, and AI assistants keep suggesting package names that do not exist. DecoyBox answers one question before you run an install command: is this safe enough to go ahead?
 
-It works at two depths:
+It has three tools, and two of them need nothing but a browser:
 
-| | Check | Sandbox |
-|---|---|---|
-| What it does | Looks packages up in public records | Runs one package among fake credentials and watches for theft |
-| Covers | PyPI and npm, a whole project at once | PyPI, one version at a time |
-| Needs | A browser | Docker |
-| Takes | Seconds | About 16 s |
+| | Check | Compare | Sandbox |
+|---|---|---|---|
+| What it does | Looks packages up in public records | Reads two releases and shows what the new one can do that the old one could not | Runs one package among fake credentials and watches for theft |
+| Covers | PyPI and npm, a whole project at once | PyPI and npm, one package at a time | PyPI, one version at a time |
+| Needs | A browser | A browser | Docker |
+| Takes | Seconds | Seconds, longer for large packages | About 16 s |
 
 ## Check
 
@@ -33,7 +33,17 @@ Paste a `requirements.txt`, `pyproject.toml`, `uv.lock`, `poetry.lock`, `package
 
 Where it can, it suggests a version that is over a week old with no malware report. Malware and vulnerability records come from [OSV.dev](https://osv.dev), release dates from PyPI and npm. The lookups run in your browser: only package names and versions are sent, and the pasted file never leaves it.
 
-The Guide page shows how to set a 7-day waiting period in npm, pip, uv and pnpm, and what to do after installing a bad version.
+## Compare
+
+Most attacks arrive as an update to a package you already trust. Type a name and Compare downloads the newest release and the one before it, checks both against the registry's checksum, and reads them in the browser. Nothing is installed or run.
+
+It points out, with the exact new lines:
+
+- new dependencies, install scripts, start-up hooks and compiled files
+- code that now reads places where credentials are kept, or builds code while running
+- network access, other programs or environment variables, when the older release had none
+
+The Stay safe page shows how to set a 7-day waiting period in npm, pip, uv and pnpm, and what to do after installing a bad version.
 
 A plain-language overview of the project is in [`docs/report.html`](docs/report.html). Download it and open it in a browser.
 
@@ -48,9 +58,9 @@ A plain-language overview of the project is in [`docs/report.html`](docs/report.
 
 | Verdict | Meaning |
 |---|---|
-| Block | A decoy credential left the sandbox |
-| Warn | A decoy file was opened, a request was made, or the static scan flagged the code |
-| Allow | Nothing suspicious was observed. This is not proof of safety |
+| Blocked | A decoy credential left the sandbox |
+| Suspicious | A decoy file was opened, a request was made, or the static scan flagged the code |
+| Clean | Nothing suspicious was observed. This is not proof of safety |
 | Inconclusive | The package did not install or import |
 
 ## Requirements
@@ -73,7 +83,7 @@ cd web && npm install && npm run build && cd ..
 python -m uvicorn decoybox.web:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000. **Check** is the front page, **Sandbox** holds scans, history and reports, and **Guide** explains how to stay safe.
+Open http://127.0.0.1:8000. **Check packages** is the front page, **Compare releases** sits next to it, and **Dashboard** and **All scans** hold the sandbox results.
 
 For frontend development, keep the server running and use `npm run dev` inside `web/`.
 
@@ -86,7 +96,7 @@ python -m decoybox.cli --file samples/dist/direct-0.1.tar.gz
 
 ## Hosting it
 
-The demo build is a static site that needs no server or Docker. Check and Guide work fully; Sandbox shows recorded scans.
+The demo build is a static site that needs no server or Docker. Check, Compare and Stay safe work fully; the dashboard shows recorded scans.
 
 ```bash
 python scripts/export_demo.py     # export the local scan history to web/src/demo.json
@@ -99,7 +109,7 @@ To host it on Vercel, import the repository. `vercel.json` already sets the buil
 
 ```bash
 python -m pytest -q          # sandbox engine and API, no Docker needed
-npm --prefix web test        # the instant check, no network needed; Node.js 22.18 or later
+npm --prefix web test        # Check and Compare, no network needed; Node.js 22.18 or later
 python -m tests.evaluate     # real sandbox runs; needs Docker and internet
 ```
 
@@ -116,14 +126,14 @@ Sixteen sandbox runs, from `results.csv`:
 | Attack samples flagged by the static scan | 7 of 8 |
 | Average time per scan | 16 s |
 
-The two attacks that are not caught use a reversed secret and a far-future date trigger. They are included on purpose to show the method's limits, and both still receive Warn.
+The two attacks that are not caught use a reversed secret and a far-future date trigger. They are included on purpose to show the method's limits, and both are still marked Suspicious.
 
 ## Project structure
 
 ```
 decoybox/   analysis engine and dashboard API
 docker/     sandbox image and in-container runner
-web/        React dashboard
+web/        React dashboard, built on shadcn/ui components (web/src/components/ui)
 samples/    harmless test packages
 tests/      unit tests, API tests and the evaluation
 docs/       project report and logo
@@ -133,7 +143,7 @@ scripts/    demo data export and popular-name list
 ## Security
 
 - The dashboard only listens on `127.0.0.1`, rejects requests from other origins, and sends a strict Content-Security-Policy.
-- The page can only contact its own server, PyPI, npm and OSV.dev.
+- The page can only contact its own server, PyPI, its file host, npm and OSV.dev.
 - Captured data is always shown as plain text, never rendered as HTML.
 - Downloads are capped at 50 MB, and leftover sandbox containers are removed when the server starts.
 
@@ -144,6 +154,12 @@ scripts/    demo data export and popular-name list
 - It only knows what has been reported. A new attack shows as a recent release at most.
 - Malware reports can be wrong, so every finding links to its record.
 - It checks the packages you paste. Paste a lock file to include their dependencies. Names and dates are checked for the first 150 packages, malware reports for all.
+
+**Compare**
+
+- It searches text, so code that hides its purpose well enough can get past it.
+- Compiled files cannot be read, and in minified files only abilities new to the package are reported.
+- Releases over 25 MB are refused, and so are versions the registry has already removed.
 
 **Sandbox**
 

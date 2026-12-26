@@ -62,7 +62,7 @@ function Body({ scan }: { scan: Scan }) {
       <Verdict scan={scan} />
       {!failed && (
         <Tabs defaultValue="decoys" className="mt-6 gap-4">
-          <div className="max-w-full overflow-x-auto overflow-y-hidden">
+          <div className="max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
             <TabsList>
               <TabsTrigger value="decoys" className="px-3">Fake credentials</TabsTrigger>
               <TabsTrigger value="network" className="px-3">Network <span className="text-muted-foreground">{scan.events?.length ?? 0}</span></TabsTrigger>
@@ -92,7 +92,7 @@ function Verdict({ scan }: { scan: Scan }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className={`flex items-center gap-3 text-2xl font-semibold tracking-tight ${INK[v.tone]}`}><ToneIcon tone={v.tone} className="size-7" />{v.label}</CardTitle>
+        <CardTitle className={`flex items-center gap-3 text-2xl tracking-[-0.02em] ${INK[v.tone]}`}><ToneIcon tone={v.tone} className="size-8" />{v.label}</CardTitle>
         <CardDescription className="text-foreground">{v.meaning}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">

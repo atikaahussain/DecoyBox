@@ -18,7 +18,7 @@ import type { Eco } from "./check/parse.ts";
 import { ago } from "./check/judge.ts";
 import type { Listing } from "./check/sources.ts";
 import { Changes } from "./Changes";
-import { PageHead } from "./ui";
+import { PageHead, Privacy } from "./ui";
 
 type Found = { eco: Eco; name: string; data: Listing; versions: string[]; pair: Pair };
 const EXAMPLES: [Eco, string][] = [["PyPI", "requests"], ["npm", "axios"], ["PyPI", "fastapi"]];
@@ -114,7 +114,7 @@ export function Compare({ name: linked, eco: linkedEco, from, to }: Record<"name
         </CardContent>
       </Card>
       {result && found && <Changes result={result} eco={found.eco} name={found.name} pair={found.pair} />}
-      <p className="mt-4 max-w-3xl text-xs text-muted-foreground">Nothing is installed or run. Files come straight from PyPI or npm, and are opened only if they match the registry's checksum</p>
+      <Privacy>Nothing is installed or run. Files come straight from PyPI or npm, and are opened only if they match the registry's checksum</Privacy>
     </>
   );
 }

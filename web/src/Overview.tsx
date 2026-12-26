@@ -4,6 +4,7 @@
 // Every figure comes from the scan history; nothing is estimated or invented.
 // Before the first scan, Welcome explains the sandbox instead of showing empty charts.
 import { useEffect, useState } from "react";
+import { ChevronRightIcon } from "lucide-react";
 import { api, type Overview as Data } from "./api";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,8 +38,8 @@ function Thefts({ data }: { data: Data }) {
   return (
     <Card className="lg:col-span-2">
       <CardHeader>
-        <CardTitle className="flex items-center gap-3 text-2xl font-semibold tracking-tight">
-          <ToneIcon tone={caught ? "bad" : "ok"} className="size-7" />
+        <CardTitle className="flex items-center gap-3 text-2xl tracking-[-0.02em]">
+          <ToneIcon tone={caught ? "bad" : "ok"} className="size-8" />
           {caught ? `${plural(caught, "scan")} caught a theft` : "No theft seen so far"}
         </CardTitle>
         <CardDescription>
@@ -49,7 +50,7 @@ function Thefts({ data }: { data: Data }) {
         <CardContent>
           <Table>
             <TableHeader>
-              <TableRow><TableHead>Package</TableHead><TableHead>What it took</TableHead><TableHead className="hidden sm:table-cell">Sent to</TableHead><TableHead className="hidden text-right md:table-cell">When</TableHead></TableRow>
+              <TableRow><TableHead>Package</TableHead><TableHead>What it took</TableHead><TableHead className="hidden sm:table-cell">Sent to</TableHead><TableHead className="hidden text-right md:table-cell">When</TableHead><TableHead className="hidden sm:table-cell"><span className="sr-only">Open</span></TableHead></TableRow>
             </TableHeader>
             <TableBody>
               {data.thefts.map((t) => (
@@ -58,6 +59,7 @@ function Thefts({ data }: { data: Data }) {
                   <TableCell className="whitespace-normal"><span className="flex flex-wrap gap-1">{t.decoys.map((d) => <Badge key={d} variant="secondary">{decoyName(d)}</Badge>)}</span></TableCell>
                   <TableCell className="hidden max-w-52 truncate text-muted-foreground sm:table-cell">{visible(t.hosts.join(", "))}</TableCell>
                   <TableCell className="hidden text-right text-muted-foreground md:table-cell">{when(t.time)}</TableCell>
+                  <TableCell className="hidden w-8 text-right sm:table-cell"><ChevronRightIcon className="ml-auto size-4 text-muted-foreground" aria-hidden="true" /></TableCell>
                 </TableRow>
               ))}
             </TableBody>

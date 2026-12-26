@@ -4,7 +4,7 @@
 // Each row shows the verdict, package, what was seen, how long it took and when it ran.
 // Pointing at a row starts loading its report, so opening it feels instant.
 import { useEffect, useRef, useState } from "react";
-import { SearchIcon } from "lucide-react";
+import { ChevronRightIcon, SearchIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
@@ -63,7 +63,7 @@ export function ScanTable({ scans, loadError, onRetry, recent }: {
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)} className="max-w-full overflow-x-auto overflow-y-hidden">
+          <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)} className="max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
             <TabsList aria-label="Filter by result">
               {filters.map((f) => <TabsTrigger key={f} value={f} className="px-2.5">{f === "ALL" ? "All" : VERDICT[f].label}<span className="text-muted-foreground">{count(f)}</span></TabsTrigger>)}
             </TabsList>
@@ -79,7 +79,7 @@ export function ScanTable({ scans, loadError, onRetry, recent }: {
         {!shown.length ? <Notice title="No scans match" detail="Search by package name, version or result" /> : (
           <Table>
             <TableHeader>
-              <TableRow><TableHead>Result</TableHead><TableHead>Package</TableHead><TableHead className="hidden md:table-cell">What was seen</TableHead><TableHead className="hidden text-right lg:table-cell">Took</TableHead><TableHead className="hidden text-right sm:table-cell">When</TableHead></TableRow>
+              <TableRow><TableHead>Result</TableHead><TableHead>Package</TableHead><TableHead className="hidden md:table-cell">What was seen</TableHead><TableHead className="hidden text-right lg:table-cell">Took</TableHead><TableHead className="hidden text-right sm:table-cell">When</TableHead><TableHead className="hidden sm:table-cell"><span className="sr-only">Open</span></TableHead></TableRow>
             </TableHeader>
             <TableBody>
               {shown.map((s) => (
@@ -92,6 +92,7 @@ export function ScanTable({ scans, loadError, onRetry, recent }: {
                   <TableCell className="hidden max-w-96 truncate text-muted-foreground md:table-cell">{evidence(s)}</TableCell>
                   <TableCell className="hidden text-right text-muted-foreground lg:table-cell">{secs(s.seconds)}</TableCell>
                   <TableCell className="hidden text-right text-muted-foreground sm:table-cell">{when(s.time)}</TableCell>
+                  <TableCell className="hidden w-8 text-right sm:table-cell"><ChevronRightIcon className="ml-auto size-4 text-muted-foreground" aria-hidden="true" /></TableCell>
                 </TableRow>
               ))}
             </TableBody>

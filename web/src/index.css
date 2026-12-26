@@ -44,16 +44,18 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: 18px;
+  --text-xs: 13px;
+  --text-xs--line-height: 1.45;
 }
 
 :root {
-  --background: #142030;
-  --sidebar: #101a27;
-  --card: #1a2a3a;
-  --popover: #203644;
-  --muted: #203644;
-  --secondary: #28404f;
+  --background: #111c2a;
+  --sidebar: #0c1520;
+  --card: #192736;
+  --popover: #1f303e;
+  --muted: #22333f;
+  --secondary: #2a3e4c;
   --foreground: #f3e9df;
   --muted-foreground: #a9bcc8;
   --primary: #e9d8c8;
@@ -61,9 +63,9 @@
   --bad: #ff6b61;
   --warn: #ffab2e;
   --ok: #3ecf8a;
-  --border: rgba(134, 163, 179, 0.18);
-  --input: rgba(134, 163, 179, 0.34);
-  --radius: 8px;
+  --border: rgba(243, 233, 223, 0.09);
+  --input: rgba(243, 233, 223, 0.2);
+  --radius: 10px;
   color-scheme: dark;
 }
 
@@ -71,10 +73,20 @@
   * { @apply border-border outline-ring/50; }
   html { @apply font-sans; scrollbar-gutter: stable; scrollbar-color: var(--input) transparent; }
   body { @apply bg-background text-foreground text-sm tabular-nums antialiased; }
-  h1 { @apply text-2xl font-semibold tracking-tight text-balance; }
-  h2 { @apply text-base font-semibold; }
+  h1 { @apply text-[1.75rem] leading-tight font-semibold tracking-[-0.022em] text-balance md:text-[2rem]; }
+  h2 { @apply text-[1.0625rem] font-semibold tracking-[-0.01em]; }
   p { @apply text-pretty; }
   button:not(:disabled), summary { cursor: pointer; }
+}
+
+@media (prefers-contrast: more) {
+  :root { --muted-foreground: #d5e0e7; --border: rgba(243, 233, 223, 0.35); --input: rgba(243, 233, 223, 0.6); }
+}
+
+@media (pointer: coarse) {
+  [data-slot="button"], [data-slot="dialog-trigger"], [data-slot="sidebar-menu-button"], [data-slot="native-select"], [data-slot="input-group"], [data-slot="input"] { min-height: 44px; }
+  [data-slot="tabs-list"] { height: 44px !important; }
+  [data-slot="input-group-control"], [data-slot="native-select"], [data-slot="input"] { font-size: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

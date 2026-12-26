@@ -22,7 +22,7 @@ const LINK = "underline underline-offset-4 hover:text-foreground";
 
 function Offline({ status }: { status: Status }) {
   return (
-    <Alert className="mb-4 px-4 py-3">
+    <Alert className="mb-4 rounded-xl border-0 bg-card px-6 py-4">
       <InfoIcon />
       <AlertTitle>{status.demo ? "These scans were recorded earlier" : "New scans need Docker, which is not ready"}</AlertTitle>
       <AlertDescription>

@@ -87,8 +87,8 @@ function App() {
         <SidebarProvider>
           <Menu active={page.tab} />
           <SidebarInset className="min-w-0">
-            <div className="flex items-center gap-1 px-3 pt-3 md:hidden"><SidebarTrigger /><Brand /></div>
-            <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-10" key={page.key}><Boundary>{page.node}</Boundary></div>
+            <div className="sticky top-0 z-10 flex items-center gap-1 border-b bg-background px-3 py-2 md:hidden"><SidebarTrigger /><Brand /></div>
+            <div className="mx-auto w-full max-w-6xl px-4 py-7 md:px-10 md:py-12" key={page.key}><Boundary>{page.node}</Boundary></div>
           </SidebarInset>
         </SidebarProvider>
       </TooltipProvider>

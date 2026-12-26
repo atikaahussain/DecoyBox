@@ -23,21 +23,20 @@ export function Ledger({ scan }: { scan: Scan }) {
   const rank = (d: Decoy) => (leaks.some((l) => l.decoy_id === d.id) ? 0 : reads.some((r) => r.decoy_id === d.id) ? 1 : 2);
   const decoys = [...(scan.decoys ?? known.values())].sort((a, b) => rank(a) - rank(b));
   if (!decoys.length) return <Notice title="No fake credential was touched" detail="What was planted was not recorded for this older scan" />;
+  const sent = (id: string) => leaks.filter((l) => l.decoy_id === id).map((l, i) => (
+    <div key={i} className="break-words">{visible(l.destination)} <span className="text-muted-foreground">as {l.encoding}, {clock(l.time)}</span></div>
+  ));
   return (
     <>
       <Table>
-        <TableHeader><TableRow><TableHead>What happened</TableHead><TableHead>Credential</TableHead><TableHead className="hidden md:table-cell">Kept in</TableHead><TableHead>Sent to</TableHead></TableRow></TableHeader>
+        <TableHeader><TableRow><TableHead>What happened</TableHead><TableHead>Credential</TableHead><TableHead className="hidden md:table-cell">Kept in</TableHead><TableHead className="hidden md:table-cell">Sent to</TableHead></TableRow></TableHeader>
         <TableBody>
           {decoys.map((d) => (
             <TableRow key={d.id}>
-              <TableCell className="w-36">{rank(d) === 0 ? <Tag tone="bad">Sent out</Tag> : rank(d) === 1 ? <Tag tone="warn">File opened</Tag> : <span className="text-muted-foreground">Not touched</span>}</TableCell>
-              <TableCell className="font-medium">{decoyName(d.name)}</TableCell>
+              <TableCell className="w-28 md:w-36">{rank(d) === 0 ? <Tag tone="bad">Sent out</Tag> : rank(d) === 1 ? <Tag tone="warn">File opened</Tag> : <span className="text-muted-foreground">Not touched</span>}</TableCell>
+              <TableCell className="whitespace-normal"><span className="font-medium">{decoyName(d.name)}</span><div className="md:hidden">{sent(d.id)}</div></TableCell>
               <TableCell className="hidden text-muted-foreground md:table-cell">{!d.location ? "–" : d.kind === "env" ? "Environment variable" : `~/${d.location}`}</TableCell>
-              <TableCell className="whitespace-normal">
-                {leaks.filter((l) => l.decoy_id === d.id).map((l, i) => (
-                  <div key={i} className="break-all">{visible(l.destination)} <span className="text-muted-foreground">as {l.encoding}, {clock(l.time)}</span></div>
-                ))}
-              </TableCell>
+              <TableCell className="hidden whitespace-normal md:table-cell">{sent(d.id)}</TableCell>
             </TableRow>
           ))}
         </TableBody>

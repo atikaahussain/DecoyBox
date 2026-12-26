@@ -4,7 +4,7 @@
 // PageHead is the title row of every page, so titles, help text and actions always line up.
 // One home for formatters (times, durations, plurals), the logo and the copy button.
 import { useEffect, useState, type ReactNode } from "react";
-import { CheckIcon, CircleCheckIcon, CircleMinusIcon, CopyIcon, OctagonXIcon, TriangleAlertIcon } from "lucide-react";
+import { CheckIcon, CircleCheckIcon, CircleMinusIcon, CopyIcon, LockIcon, OctagonXIcon, TriangleAlertIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Verdict } from "./api";
@@ -40,15 +40,19 @@ export const VerdictTag = ({ verdict }: { verdict: Verdict }) => {
 
 export function PageHead({ title, text, children }: { title: ReactNode; text?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-      <div className="max-w-2xl min-w-0 space-y-1">
+    <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
+      <div className="max-w-2xl min-w-0 space-y-2">
         <h1 className="break-words">{title}</h1>
-        {text && <div className="text-muted-foreground">{text}</div>}
+        {text && <div className="text-[0.9375rem] leading-relaxed text-muted-foreground">{text}</div>}
       </div>
       {children}
     </header>
   );
 }
+
+export const Privacy = ({ children, ...props }: { id?: string; children: ReactNode }) => (
+  <p className="mt-4 flex gap-2.5 text-muted-foreground" {...props}><LockIcon className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden="true" /><span>{children}</span></p>
+);
 
 export function Mark({ className = "size-5" }: { className?: string }) {
   return (

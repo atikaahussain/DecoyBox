@@ -1,12 +1,13 @@
-// The only file that talks to the outside: PyPI, the npm registry and OSV.dev, all public and free.
+// Asks PyPI, the npm registry and OSV.dev about packages; all are public and free.
 // Only package names and versions are sent. The pasted file itself never leaves the browser.
 // lookup() returns every release with its date, or null when the registry has no such package.
 // advisories() asks OSV.dev which exact versions are reported as malware (MAL-) or vulnerable.
 // Each request gives up after 20 seconds, and a failure is reported instead of being treated as safe.
+import type { ReleaseFile } from "./archive.ts";
 import type { Dep, Eco } from "./parse.ts";
 import { plainName } from "./parse.ts";
 
-export type Release = { time: number; pulled: string; deprecated: string; runsCode: boolean };
+export type Release = { time: number; pulled: string; deprecated: string; runsCode: boolean; files: ReleaseFile[] };
 export type Listing = { releases: Record<string, Release>; tags: Record<string, string>; held: boolean };
 export type Query = { eco: Eco; name: string; version: string | null };
 
@@ -24,6 +25,8 @@ async function pypi(name: string): Promise<Listing | null> {
       time: Math.min(...files.map((f) => Date.parse(f.upload_time_iso_8601))),
       pulled: files.every((f) => f.yanked) ? files[0].yanked_reason || "No reason given" : "",
       deprecated: "", runsCode: files.every((f) => f.packagetype === "sdist"),
+      files: files.filter((f) => /-none-any\.whl$|\.tar\.gz$/.test(f.filename)).map((f) => ({
+        url: f.url, hash: `sha256:${f.digests?.sha256}`, size: f.size, kind: f.filename.endsWith(".whl") ? "wheel" : "source" })),
     };
   }
   return { releases, tags: {}, held: false };
@@ -40,6 +43,7 @@ async function npm(name: string): Promise<Listing | null> {
       time: Date.parse(data.time?.[version] ?? ""), pulled: "",
       deprecated: typeof v.deprecated === "string" ? v.deprecated : "",
       runsCode: ["preinstall", "install", "postinstall"].some((s) => v.scripts?.[s]),
+      files: v.dist?.tarball ? [{ url: v.dist.tarball, hash: v.dist.integrity ?? `sha1:${v.dist.shasum}`, size: 0, kind: "npm" }] : [],
     };
   }
   const tags = data["dist-tags"] ?? {};

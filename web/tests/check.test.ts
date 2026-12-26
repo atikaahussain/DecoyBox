@@ -12,7 +12,7 @@ import { compare, newest, satisfies } from "../src/check/versions.ts";
 
 const brief = (text: string, eco: "PyPI" | "npm" = "PyPI") => parse(text, eco).deps.map((d) => `${d.eco} ${d.name} ${d.version ?? `(${d.spec})`}`);
 const NOW = Date.parse("2026-12-26");
-const release = (daysOld: number, extra = {}) => ({ time: NOW - daysOld * 86_400_000, pulled: "", deprecated: "", runsCode: false, ...extra });
+const release = (daysOld: number, extra = {}) => ({ time: NOW - daysOld * 86_400_000, pulled: "", deprecated: "", runsCode: false, files: [], ...extra });
 const facts = (extra: Partial<Facts> = {}): Facts => ({
   dep: { eco: "PyPI", name: "thing", spec: "", version: null }, version: "1.0", ids: [], near: null, problem: "", now: NOW,
   listing: { releases: { "1.0": release(400) }, tags: {}, held: false }, ...extra,
@@ -74,7 +74,7 @@ test("judges each situation", () => {
 });
 
 test("suggests a cleaner version without going backwards or hiding a major change", async (t) => {
-  const file = [{ upload_time_iso_8601: "2020-01-01T00:00:00Z", yanked: false, packagetype: "bdist_wheel" }];
+  const file = [{ upload_time_iso_8601: "2020-01-01T00:00:00Z", yanked: false, packagetype: "bdist_wheel", filename: "x.whl" }];
   t.mock.method(globalThis, "fetch", async (url: string, init: any) => {
     if (url.includes("pypi.org")) return Response.json({ releases: { "1.0": file, "1.1": file, "1.2": file, "2.0": file } });
     const flaws = (v: string) => (v === "1.1" || v === "1.2" ? 2 : 0);
@@ -87,7 +87,7 @@ test("suggests a cleaner version without going backwards or hiding a major chang
 });
 
 test("a failed source never looks clean", async (t) => {
-  const file = (time: string) => [{ upload_time_iso_8601: time, yanked: false, packagetype: "bdist_wheel" }];
+  const file = (time: string) => [{ upload_time_iso_8601: time, yanked: false, packagetype: "bdist_wheel", filename: "x.whl" }];
   const registry = { releases: { "1.0": file("2020-01-01T00:00:00Z"), "1.1": file("2021-01-01T00:00:00Z") } };
   let osvUp = true;
   t.mock.method(globalThis, "fetch", async (url: string, init: any) => {

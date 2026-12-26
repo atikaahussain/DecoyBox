@@ -24,7 +24,7 @@ def client(tmp_path, monkeypatch):
 def test_page_may_only_contact_the_public_registries(client):
     csp = client.get("/api/scans").headers["content-security-policy"]
     connect = next(p for p in csp.split("; ") if p.startswith("connect-src"))
-    assert connect.split()[1:] == ["'self'", "https://pypi.org", "https://registry.npmjs.org", "https://api.osv.dev"]
+    assert connect.split()[1:] == ["'self'", "https://pypi.org", "https://files.pythonhosted.org", "https://registry.npmjs.org", "https://api.osv.dev"]
 
 
 def fake_analyse(path, name=None, version=None, on_stage=lambda s: None):
@@ -104,8 +104,9 @@ def test_overview_aggregates(client):
     o = client.get("/api/overview").json()
     assert o["total"] == 2 and o["verdicts"] == {"BLOCK": 1, "ERROR": 1}
     assert o["decoys"][0] == {"name": "OPENAI_API_KEY", "kind": "env", "planted": 1, "opened": 0, "sent": 1}
-    assert o["paths"] == [{"label": "a 1", "host": "collector.example.test", "requests": 1, "leaks": 1}]
-    assert [a["kind"] for a in o["activity"]] == ["error", "leak"]
+    [theft] = o["thefts"]
+    assert o["theft_total"] == 1 and theft["label"] == "a 1"
+    assert theft["decoys"] == ["OPENAI_API_KEY"] and theft["hosts"] == ["collector.example.test"]
 
 
 def test_failed_scan_is_recorded(client, monkeypatch):

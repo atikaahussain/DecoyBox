@@ -1,7 +1,7 @@
 # Read-only API for the dashboard: scan history, one full report, a JSON download, the overview.
 # Everything comes from the SQLite history written by report.save().
 # Stored scans never change, so each one is parsed once and kept as a small in-memory digest.
-# The overview adds every digest up: verdicts, decoys taken, hosts contacted, recent activity.
+# The overview adds every digest up: verdicts, decoys taken, and which packages sent them where.
 # Nothing here starts work or changes data; scans are started in web.py.
 import json
 from urllib.parse import urlsplit
@@ -73,40 +73,24 @@ def download_scan(scan_id: int):
 @router.get("/overview")
 def overview():
     rows = _rows(order="ASC")
-    verdicts, decoys, hosts, paths, activity, timeline = {}, {}, {}, {}, [], []
+    verdicts, decoys, thefts = {}, {}, []
 
     def decoy(name, kind):
         return decoys.setdefault(name, {"name": name, "kind": kind, "planted": 0, "opened": 0, "sent": 0})
 
     for id, t, pkg, verdict, d in rows:
-        label = f"{d['name']} {d['version']}" if d["name"] else pkg
         verdicts[verdict] = verdicts.get(verdict, 0) + 1
-        timeline.append({"id": id, "time": t, "verdict": verdict, "seconds": d["seconds"], "label": label})
-        leaked = {(l["time"], l["destination"]) for l in d["leaks"]}
         for x in d["decoys"]:
             decoy(x["name"], x["kind"])["planted"] += 1
         for x in d["reads"]:
             decoy(x["decoy"], "file")["opened"] += 1
         for l in d["leaks"]:
             decoy(l["decoy"], "env")["sent"] += 1
-            activity.append({"scan_id": id, "time": l["time"], "kind": "leak", "label": label,
-                             "text": f"{l['decoy']} sent to {host_of(l['destination'])}"})
-        for e in d["events"]:
-            host, leak = host_of(e["url"]), (e["time"], e["url"]) in leaked
-            for item in (hosts.setdefault(host, {"host": host, "requests": 0, "leaks": 0}),
-                         paths.setdefault((label, host), {"label": label, "host": host, "requests": 0, "leaks": 0})):
-                item["requests"] += 1
-                item["leaks"] += leak
-        if verdict == "ERROR":
-            text = d["error"] or "Analysis failed"
-        elif d["leaks"]:
-            continue
-        else:
-            text = "Clean run" if verdict == "ALLOW" else (d["reason"] or verdict.title())
-        activity.append({"scan_id": id, "time": t, "kind": verdict.lower(), "label": label, "text": text})
+        if d["leaks"]:
+            thefts.append({"scan_id": id, "time": t, "label": f"{d['name']} {d['version']}" if d["name"] else pkg,
+                           "decoys": sorted({l["decoy"] for l in d["leaks"]}),
+                           "hosts": sorted({host_of(l["destination"]) for l in d["leaks"]})})
 
     return {"total": len(rows), "verdicts": verdicts,
             "decoys": sorted(decoys.values(), key=lambda x: (-x["sent"], -x["opened"], x["name"])),
-            "hosts": sorted(hosts.values(), key=lambda h: (-h["leaks"], -h["requests"], h["host"])),
-            "paths": list(paths.values()), "timeline": timeline[-60:],
-            "activity": sorted(activity, key=lambda a: -a["time"])[:12]}
+            "thefts": thefts[:-8:-1], "theft_total": len(thefts)}

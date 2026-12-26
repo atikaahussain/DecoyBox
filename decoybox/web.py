@@ -20,7 +20,7 @@ WEB_DIST = Path(__file__).resolve().parent.parent / "web" / "dist"
 LOCAL = ["127.0.0.1", "localhost"]
 HEADERS = {
     "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; "
-    "img-src 'self' data:; font-src 'self'; connect-src 'self' https://pypi.org https://registry.npmjs.org https://api.osv.dev; object-src 'none'; "
+    "img-src 'self' data:; font-src 'self'; connect-src 'self' https://pypi.org https://files.pythonhosted.org https://registry.npmjs.org https://api.osv.dev; object-src 'none'; "
     "base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",

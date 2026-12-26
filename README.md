@@ -2,18 +2,42 @@
 
 # DecoyBox
 
-Detects Python packages that try to steal credentials, before you install them.
+Checks Python and npm packages for known malware, invented names and risky new releases, before you install them.
 
 [![CI](https://github.com/atikaahussain/DecoyBox/actions/workflows/ci.yml/badge.svg)](https://github.com/atikaahussain/DecoyBox/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.12%2B-3776AB)
 ![Node](https://img.shields.io/badge/node-20%2B-339933)
-![Docker](https://img.shields.io/badge/docker-required-2496ED)
+![Docker](https://img.shields.io/badge/docker-optional-2496ED)
 
-DecoyBox runs a package inside a sealed Docker sandbox that is seeded with fake credentials, then watches whether the package opens them or tries to send them out. Every run produces a verdict with the evidence behind it.
+In 2026, trusted packages such as axios, lightning, agent-framework and pymilvus were hijacked to steal credentials, and AI assistants keep suggesting package names that do not exist. DecoyBox answers one question before you run an install command: is this safe enough to go ahead?
+
+It works at two depths:
+
+| | Check | Sandbox |
+|---|---|---|
+| What it does | Looks packages up in public records | Runs one package among fake credentials and watches for theft |
+| Covers | PyPI and npm, a whole project at once | PyPI, one version at a time |
+| Needs | A browser | Docker |
+| Takes | Seconds | About 16 s |
+
+## Check
+
+Paste a `requirements.txt`, `pyproject.toml`, `uv.lock`, `poetry.lock`, `package.json` or `package-lock.json`, or an install command such as `pip install` or `npm install`.
+
+| Result | Meaning |
+|---|---|
+| Do not install | This exact version is reported as malware |
+| Look first | The name does not exist or is almost identical to a popular one, the release is under 7 days old or withdrawn, or it has known vulnerabilities |
+| Not checked | A source could not be reached, so nothing is claimed |
+| No known problem | Nothing on record. This is not proof of safety |
+
+Where it can, it suggests a version that is over a week old with no malware report. Malware and vulnerability records come from [OSV.dev](https://osv.dev), release dates from PyPI and npm. The lookups run in your browser: only package names and versions are sent, and the pasted file never leaves it.
+
+The Guide page shows how to set a 7-day waiting period in npm, pip, uv and pnpm, and what to do after installing a bad version.
 
 A plain-language overview of the project is in [`docs/report.html`](docs/report.html). Download it and open it in a browser.
 
-## How it works
+## How the sandbox works
 
 1. **Download.** The package is fetched straight from PyPI and checked against its published SHA-256. It never runs on your machine.
 2. **Static scan.** The source is read, not executed, and checked for risky combinations such as network access next to credential names or `exec`.
@@ -33,13 +57,13 @@ A plain-language overview of the project is in [`docs/report.html`](docs/report.
 
 - Python 3.12 or later
 - Node.js 20 or later (for the dashboard)
-- Docker. On Windows, use Docker Desktop with WSL2
+- Docker, for the sandbox only. On Windows, use Docker Desktop with WSL2
 
 ## Getting started
 
 ```bash
 python -m pip install -r requirements.txt
-docker build -t decoybox-sandbox -f docker/Dockerfile .
+docker build -t decoybox-sandbox -f docker/Dockerfile .   # sandbox only
 ```
 
 ### Dashboard
@@ -49,11 +73,7 @@ cd web && npm install && npm run build && cd ..
 python -m uvicorn decoybox.web:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000. The dashboard has three views:
-
-- **Overview:** totals, outbound paths and recent activity
-- **Scans:** a searchable history of every scan
-- **Report:** the full evidence for one scan
+Open http://127.0.0.1:8000. **Check** is the front page, **Sandbox** holds scans, history and reports, and **Guide** explains how to stay safe.
 
 For frontend development, keep the server running and use `npm run dev` inside `web/`.
 
@@ -64,13 +84,13 @@ python -m decoybox.cli --name six --version 1.16.0
 python -m decoybox.cli --file samples/dist/direct-0.1.tar.gz
 ```
 
-## Read-only demo
+## Hosting it
 
-The dashboard has a demo build that shows real scan results without a server or Docker, for public hosting.
+The demo build is a static site that needs no server or Docker. Check and Guide work fully; Sandbox shows recorded scans.
 
 ```bash
 python scripts/export_demo.py     # export the local scan history to web/src/demo.json
-cd web && npm run build:demo      # static site in web/dist, scanning switched off
+cd web && npm run build:demo      # static site in web/dist
 ```
 
 To host it on Vercel, import the repository. `vercel.json` already sets the build command, output folder and security headers.
@@ -78,7 +98,8 @@ To host it on Vercel, import the repository. `vercel.json` already sets the buil
 ## Testing
 
 ```bash
-python -m pytest -q          # no Docker needed
+python -m pytest -q          # sandbox engine and API, no Docker needed
+npm --prefix web test        # the instant check, no network needed; Node.js 22.18 or later
 python -m tests.evaluate     # real sandbox runs; needs Docker and internet
 ```
 
@@ -106,16 +127,25 @@ web/        React dashboard
 samples/    harmless test packages
 tests/      unit tests, API tests and the evaluation
 docs/       project report and logo
-scripts/    demo data export
+scripts/    demo data export and popular-name list
 ```
 
 ## Security
 
 - The dashboard only listens on `127.0.0.1`, rejects requests from other origins, and sends a strict Content-Security-Policy.
+- The page can only contact its own server, PyPI, npm and OSV.dev.
 - Captured data is always shown as plain text, never rendered as HTML.
 - Downloads are capped at 50 MB, and leftover sandbox containers are removed when the server starts.
 
 ## Limitations
+
+**Check**
+
+- It only knows what has been reported. A new attack shows as a recent release at most.
+- Malware reports can be wrong, so every finding links to its record.
+- It checks the packages you paste. Paste a lock file to include their dependencies. Names and dates are checked for the first 150 packages, malware reports for all.
+
+**Sandbox**
 
 - HTTPS contents are not decrypted. Only the destination is logged.
 - Only traffic that goes through the HTTP proxy is captured. Raw sockets and DNS are not.

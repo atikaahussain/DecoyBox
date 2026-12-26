@@ -21,6 +21,12 @@ def client(tmp_path, monkeypatch):
     return TestClient(web.app, base_url="http://127.0.0.1")
 
 
+def test_page_may_only_contact_the_public_registries(client):
+    csp = client.get("/api/scans").headers["content-security-policy"]
+    connect = next(p for p in csp.split("; ") if p.startswith("connect-src"))
+    assert connect.split()[1:] == ["'self'", "https://pypi.org", "https://registry.npmjs.org", "https://api.osv.dev"]
+
+
 def fake_analyse(path, name=None, version=None, on_stage=lambda s: None):
     assert path.exists()
     on_stage("static")

@@ -1,20 +1,26 @@
 // The front page: paste a dependency file or install command and check it before installing.
 // Files can be pasted, dropped or opened; they are read in the browser and never uploaded.
-// The last check is kept in memory, so moving to the guide and back loses nothing.
+// The last check is kept in memory, so moving to another page and back loses nothing.
 // A link such as #/?q=requests fills the box and runs the check, which is how results are shared.
-// Beside the box is a short list of recent attacks; picking one runs it as a live example.
+// Below the box is a short list of recent attacks; picking one runs it as a live example.
 import { useEffect, useRef, useState, type DragEvent } from "react";
+import { FileUpIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { FieldError } from "@/components/ui/field";
+import { InputGroup, InputGroupAddon, InputGroupTextarea } from "@/components/ui/input-group";
+import { Progress, ProgressLabel } from "@/components/ui/progress";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import type { Result } from "./check/judge.ts";
-import { parse, type Dep, type Eco } from "./check/parse.ts";
+import { parse, type Eco } from "./check/parse.ts";
 import { runCheck } from "./check/run.ts";
+import { EcoPicker } from "./Compare";
 import { INCIDENTS } from "./incidents";
 import { Results } from "./Results";
-import { Line, LineKey } from "./Line";
-import { plural } from "./ui";
-import { useSlider } from "./motion";
+import { PageHead, plural } from "./ui";
 
 export type Outcome = { text: string; results: Result[]; skipped: string[] };
-const PLACEHOLDER = "requests==2.32.3\nnumpy>=2\nnpm install axios\n\nor a whole requirements.txt, package.json or lock file";
+const PLACEHOLDER = "pip install requests\nnpm install axios\n\nor a whole requirements.txt, package.json or lock file";
 const EXAMPLE = "pymilvus==3.0.6\nrequests==2.19.0\nfastapi-jwt-session-guard\nsix==1.16.0\nnpm install axios@1.14.1 left-pad";
 const MAX_FILE = 5_000_000;
 let saved = { text: "", eco: "PyPI" as Eco, outcome: null as Outcome | null };
@@ -23,13 +29,11 @@ export function Check({ shared }: { shared: string | null }) {
   const [text, setText] = useState(saved.text);
   const [eco, setEco] = useState<Eco>(saved.eco);
   const [outcome, setOutcome] = useState(saved.outcome);
-  const [running, setRunning] = useState<{ deps: Dep[]; done: number } | null>(null);
+  const [running, setRunning] = useState<{ total: number; done: number } | null>(null);
   const [error, setError] = useState("");
   const [over, setOver] = useState(false);
   const run = useRef(0);
-  const output = useRef<HTMLDivElement>(null);
   const file = useRef<HTMLInputElement>(null);
-  const ecoRef = useSlider<HTMLDivElement>(eco);
 
   useEffect(() => { saved = { text, eco, outcome }; }, [text, eco, outcome]);
   useEffect(() => { if (shared) start(shared); }, [shared]);
@@ -43,9 +47,8 @@ export function Check({ shared }: { shared: string | null }) {
     try {
       const { deps, skipped } = parse(input, eco);
       if (!deps.length) throw new Error(skipped.length ? "No package names found in that text" : "Paste a package name, a file or an install command first");
-      setRunning({ deps, done: 0 });
-      requestAnimationFrame(() => output.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
-      const results = await runCheck(deps, (done) => { if (run.current === id) setRunning({ deps, done }); });
+      setRunning({ total: deps.length, done: 0 });
+      const results = await runCheck(deps, (done) => { if (run.current === id) setRunning({ total: deps.length, done }); });
       if (run.current === id) setOutcome({ text: input, results, skipped });
     } catch (e) {
       if (run.current === id) setError(e instanceof Error ? e.message : "The check stopped unexpectedly. Try again");
@@ -61,55 +64,58 @@ export function Check({ shared }: { shared: string | null }) {
   const drop = (e: DragEvent) => { e.preventDefault(); setOver(false); open(e.dataTransfer.files[0]); };
 
   return (
-    <div className="check-top">
-      <section className="check-main">
-        <h1>Check packages before you install them</h1>
-        <p className="check-lead">Paste a dependency file, or the install command an AI assistant or tutorial gave you. DecoyBox looks for reported malware, invented names and risky new releases</p>
-        <form className={`check-box ${over ? "is-over" : ""}`} onSubmit={(e) => { e.preventDefault(); start(text); }}
-          onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}>
-          <textarea value={text} placeholder={PLACEHOLDER} aria-label="Packages to check" rows={7} spellCheck={false} autoCapitalize="off" autoComplete="off"
-            aria-invalid={!!error} aria-describedby="check-note" onChange={(e) => { setText(e.target.value); setError(""); }}
+    <>
+      <PageHead title="Check packages before you install them"
+        text="Paste an install command or a dependency file. DecoyBox looks for reported malware, invented names and risky new releases" />
+      <form onSubmit={(e) => { e.preventDefault(); start(text); }} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}>
+        <InputGroup className={`bg-card dark:bg-card ${over ? "border-ring" : ""}`}>
+          <InputGroupTextarea value={text} placeholder={PLACEHOLDER} aria-label="Packages to check" spellCheck={false} autoCapitalize="off" autoComplete="off"
+            className="max-h-80 min-h-36 px-4 py-3" aria-invalid={!!error} aria-describedby="check-note" onChange={(e) => { setText(e.target.value); setError(""); }}
             onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); start(text); } }} />
-          <div className="check-bar">
-            <div className="filters slider" role="group" aria-label="Registry for plain names" ref={ecoRef}>
-              {(["PyPI", "npm"] as const).map((k) => (
-                <button key={k} type="button" className="filter" aria-pressed={eco === k} onClick={() => setEco(k)}
-                  title={`Look up plain names on ${k}`}>{k === "PyPI" ? "Python" : "npm"}</button>
-              ))}
-            </div>
-            <button type="button" className="btn btn-plain" onClick={() => file.current?.click()}>Open file</button>
-            <button type="button" className="btn btn-plain" onClick={() => start(EXAMPLE)}>Try an example</button>
-            <input ref={file} type="file" hidden onChange={(e) => { open(e.target.files?.[0]); e.target.value = ""; }} />
-            <button className="btn btn-primary btn-large" disabled={!!running}>{running ? "Checking" : "Check packages"}</button>
-          </div>
-        </form>
-        {error && <p className="form-error" role="alert">{error}</p>}
-        <p className="footnote" id="check-note">Nothing is installed and your file stays in this browser. Only package names and versions are sent, to PyPI, npm and OSV.dev</p>
-      </section>
-      <aside className="attacks" aria-label="Recent attacks">
-        <div className="panel-head"><h2>Recent attacks</h2><a className="panel-link" href="#/guide">How to stay safe</a></div>
-        <ul>
-          {INCIDENTS.map((i) => (
-            <li key={i.name}>
-              <button type="button" onClick={() => start(i.input)} disabled={!!running} title={`Check ${i.name}`}>
-                <span className="attack-name"><span className="ident">{i.name}</span> <span className="dim">{i.versions}</span></span>
-                <span className="attack-date">{i.date}</span>
-                <span className="attack-text">{i.text}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </aside>
-      <div ref={output} className="check-output" aria-live="polite">
+          <InputGroupAddon align="block-end" className="flex-wrap px-3 pb-3">
+            <EcoPicker eco={eco} onChange={setEco} />
+            <Button type="button" variant="ghost" onClick={() => file.current?.click()}><FileUpIcon data-icon="inline-start" />Open file</Button>
+            <Button type="submit" size="lg" className="ml-auto px-4" disabled={!!running}>{running ? "Checking" : "Check packages"}</Button>
+          </InputGroupAddon>
+        </InputGroup>
+        <input ref={file} type="file" hidden onChange={(e) => { open(e.target.files?.[0]); e.target.value = ""; }} />
+      </form>
+      {error && <FieldError className="mt-3">{error}</FieldError>}
+      <p className="mt-3 text-xs text-muted-foreground" id="check-note">Nothing is installed and your file stays in this browser. Only package names and versions are sent, to PyPI, npm and OSV.dev</p>
+      <div className="mt-8 space-y-4" aria-live="polite">
         {running && (
-          <section className="panel">
-            <div className="panel-head"><h2>Checking {plural(running.deps.length, "package")}</h2><span className="note">{running.done} looked up</span></div>
-            <Line cells={running.deps.map((d, i) => ({ state: i < running.done ? "unset" : "waiting", name: d.name }))} label="Check in progress" />
-          </section>
+          <Card><CardContent>
+            <Progress value={running.done} max={Math.min(running.total, 150)}><ProgressLabel>Checking {plural(running.total, "package")}</ProgressLabel></Progress>
+          </CardContent></Card>
         )}
-        {!outcome && !running && !error && <LineKey />}
         {outcome && !running && <Results outcome={outcome} />}
       </div>
-    </div>
+      {!outcome && !running && <Attacks onPick={start} />}
+    </>
+  );
+}
+
+function Attacks({ onPick }: { onPick: (input: string) => void }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Attacks from 2026</CardTitle>
+        <CardDescription>Real packages that shipped a stealer. Check one to see what a result looks like</CardDescription>
+        <CardAction><Button variant="secondary" size="sm" onClick={() => onPick(EXAMPLE)}>Try a mixed example</Button></CardAction>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableBody>
+            {INCIDENTS.map((i) => (
+              <TableRow key={i.name}>
+                <TableCell className="align-top"><span className="font-medium">{i.name}</span><div className="text-xs text-muted-foreground">{i.date}</div></TableCell>
+                <TableCell className="hidden align-top whitespace-normal text-muted-foreground sm:table-cell">{i.text}</TableCell>
+                <TableCell className="text-right align-top"><Button variant="ghost" size="sm" onClick={() => onPick(i.input)} aria-label={`Check ${i.name}`}>Check it</Button></TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
   );
 }

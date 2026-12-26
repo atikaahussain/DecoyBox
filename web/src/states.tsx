@@ -1,31 +1,31 @@
 // What a page shows when there is nothing to show, or when something went wrong.
 // Notice is the one shared empty and error block: a short title, one line of detail, one action.
 // Boundary catches a crash while drawing a page, so one broken view never blanks the whole app.
-// A crashed page offers Try again, which redraws it, and a way back to the overview.
+// A crashed page offers Try again, which redraws it, and a way back to the front page.
 // Error text is shown as plain text only, so a crafted message cannot inject markup.
 import { Component, type ReactNode } from "react";
-import { Icon, visible } from "./ui";
-
-const WARN = "M8 1.8 15 14H1zM8 6.5V10M8 11.8v.4";
+import { InboxIcon, TriangleAlertIcon } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { visible } from "./ui";
 
 export function Notice({ title, detail, tone = "empty", action }: {
   title: string; detail?: string; tone?: "empty" | "error"; action?: ReactNode;
 }) {
   return (
-    <div className={`notice notice-${tone}`} role={tone === "error" ? "alert" : undefined}>
-      {tone === "error" && <Icon path={WARN} size={18} />}
-      <div className="notice-body">
-        <p className="notice-title">{title}</p>
-        {detail && <p className="notice-detail">{visible(detail)}</p>}
-      </div>
-      {action}
-    </div>
+    <Empty role={tone === "error" ? "alert" : undefined}>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">{tone === "error" ? <TriangleAlertIcon className="text-warn" /> : <InboxIcon />}</EmptyMedia>
+        <EmptyTitle>{title}</EmptyTitle>
+        {detail && <EmptyDescription>{visible(detail)}</EmptyDescription>}
+      </EmptyHeader>
+      {action && <EmptyContent className="flex-row justify-center">{action}</EmptyContent>}
+    </Empty>
   );
 }
 
-export const Retry = ({ onClick, label = "Try again" }: { onClick: () => void; label?: string }) => (
-  <button type="button" className="btn btn-secondary btn-small" onClick={onClick}>{label}</button>
-);
+export const Retry = ({ onClick }: { onClick: () => void }) => <Button variant="secondary" onClick={onClick}>Try again</Button>;
 
 export class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
@@ -35,13 +35,10 @@ export class Boundary extends Component<{ children: ReactNode }, { error: Error 
   render() {
     if (!this.state.error) return this.props.children;
     return (
-      <section className="panel">
+      <Card>
         <Notice tone="error" title="This page could not be drawn" detail={this.state.error.message}
-          action={<span className="notice-actions">
-            <a className="btn btn-secondary btn-small" href="#/">Overview</a>
-            <Retry onClick={() => this.setState({ error: null })} />
-          </span>} />
-      </section>
+          action={<><a className={buttonVariants({ variant: "ghost" })} href="#/">Front page</a><Retry onClick={() => this.setState({ error: null })} /></>} />
+      </Card>
     );
   }
 }

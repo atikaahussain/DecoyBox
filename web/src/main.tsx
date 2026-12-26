@@ -1,38 +1,75 @@
-// The app shell: the top bar and which page is showing. Pages keep their own data.
-// #/ checks packages, #/sandbox runs them in Docker, #/guide explains how to stay safe.
-// #/scans lists every sandbox scan and #/scan/<id> is one report; both belong to the Sandbox tab.
-// A shared check arrives as #/?q=<packages>, so the text stays in the browser and out of server logs.
+// The app shell: the side menu and which page is showing. Pages keep their own data.
+// The menu is grouped by what a visitor needs: tools that run in the browser, then the Docker sandbox.
+// #/ checks packages, #/compare compares two releases, #/sandbox is the dashboard, #/guide is advice.
+// Shared links carry their text after the # sign, so it stays in the browser and out of server logs.
 // Nothing draws until the font is ready, so the page appears in one piece.
-import { StrictMode, useEffect, useState } from "react";
+import { StrictMode, useEffect, useState, type MouseEvent } from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource-variable/manrope";
-import "./base.css";
-import "./shell.css";
-import "./controls.css";
-import "./panels.css";
-import "./check.css";
-import "./guide.css";
-import "./overview.css";
-import "./report.css";
-import "./tripwire.css";
-import "./responsive.css";
+import { CSPProvider } from "@base-ui/react/csp-provider";
+import { BookOpenIcon, CodeIcon, FileDiffIcon, LayoutDashboardIcon, ListIcon, PackageSearchIcon } from "lucide-react";
+import {
+  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInset,
+  SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar,
+} from "@/components/ui/sidebar";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import "./index.css";
 import { Check } from "./Check";
+import { Compare } from "./Compare";
 import { Guide } from "./Guide";
 import { Report } from "./Report";
 import { Sandbox } from "./Sandbox";
-import { useSlider } from "./motion";
 import { Boundary } from "./states";
 import { Mark } from "./ui";
 
-const TABS = [["check", "#/", "Check"], ["sandbox", "#/sandbox", "Sandbox"], ["guide", "#/guide", "Guide"]] as const;
+const MENU = [
+  { label: "Runs in your browser", items: [["check", "#/", "Check packages", PackageSearchIcon], ["compare", "#/compare", "Compare releases", FileDiffIcon]] },
+  { label: "Docker sandbox", items: [["sandbox", "#/sandbox", "Dashboard", LayoutDashboardIcon], ["scans", "#/scans", "All scans", ListIcon]] },
+  { label: "Help", items: [["guide", "#/guide", "Stay safe", BookOpenIcon]] },
+] as const;
 
-function pageFor(path: string) {
+function pageFor(path: string, query: URLSearchParams) {
   const id = path.match(/^#\/scan\/(\d+)$/)?.[1];
-  if (id) return { tab: "sandbox", key: `scan-${id}`, node: <Report id={Number(id)} /> };
-  if (path === "#/scans") return { tab: "sandbox", key: "scans", node: <Sandbox view="scans" /> };
+  if (id) return { tab: "scans", key: `scan-${id}`, node: <Report id={Number(id)} /> };
+  if (path === "#/scans") return { tab: "scans", key: "scans", node: <Sandbox view="scans" /> };
   if (path === "#/sandbox") return { tab: "sandbox", key: "sandbox", node: <Sandbox view="overview" /> };
   if (path === "#/guide") return { tab: "guide", key: "guide", node: <Guide /> };
-  return null;
+  if (path === "#/compare") return { tab: "compare", key: `compare-${query}`, node: <Compare name={query.get("name")} eco={query.get("eco")} from={query.get("from")} to={query.get("to")} /> };
+  return { tab: "check", key: "check", node: <Check shared={query.get("q")} /> };
+}
+
+const Brand = () => <a className="flex items-center gap-2 rounded-md px-2 py-1 text-base font-semibold" href="#/"><Mark />DecoyBox</a>;
+
+function Menu({ active }: { active: string }) {
+  const { setOpenMobile } = useSidebar();
+  const close = (e: MouseEvent) => { if ((e.target as HTMLElement).closest("a")) setOpenMobile(false); };
+  return (
+    <Sidebar>
+      <SidebarHeader className="pt-4" onClick={close}><Brand /></SidebarHeader>
+      <SidebarContent onClick={close}>
+        {MENU.map((group) => (
+          <SidebarGroup key={group.label}>
+            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map(([key, href, label, Icon]) => (
+                  <SidebarMenuItem key={key}>
+                    <SidebarMenuButton isActive={active === key} render={<a href={href} aria-current={active === key ? "page" : undefined} />}><Icon /><span>{label}</span></SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
+      </SidebarContent>
+      <SidebarFooter className="pb-4">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton render={<a href="https://github.com/atikaahussain/DecoyBox" target="_blank" rel="noreferrer" />}><CodeIcon /><span>Source code</span></SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
+  );
 }
 
 function App() {
@@ -43,22 +80,22 @@ function App() {
     return () => removeEventListener("hashchange", onHash);
   }, []);
   const [path, query] = hash.split("?");
-  const page = pageFor(path) ?? { tab: "check", key: "check", node: <Check shared={new URLSearchParams(query).get("q")} /> };
-  const tabsRef = useSlider<HTMLElement>(page.tab);
+  const page = pageFor(path, new URLSearchParams(query));
   return (
-    <>
-      <header className="topbar">
-        <a className="brand" href="#/"><Mark size={22} /><span className="wordmark"><b>DECOY</b>BOX</span></a>
-        <nav className="tabs slider" aria-label="Sections" ref={tabsRef}>
-          {TABS.map(([tab, href, label]) => <a key={tab} href={href} aria-current={page.tab === tab ? "page" : undefined}>{label}</a>)}
-        </nav>
-        <a className="panel-link source-link" href="https://github.com/atikaahussain/DecoyBox" target="_blank" rel="noreferrer">Source code</a>
-      </header>
-      <main className={`page page-${page.tab}`} key={page.key}><Boundary>{page.node}</Boundary></main>
-    </>
+    <CSPProvider disableStyleElements>
+      <TooltipProvider>
+        <SidebarProvider>
+          <Menu active={page.tab} />
+          <SidebarInset className="min-w-0">
+            <div className="flex items-center gap-1 px-3 pt-3 md:hidden"><SidebarTrigger /><Brand /></div>
+            <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-10" key={page.key}><Boundary>{page.node}</Boundary></div>
+          </SidebarInset>
+        </SidebarProvider>
+      </TooltipProvider>
+    </CSPProvider>
   );
 }
 
-const font = document.fonts.load('400 13px "Manrope Variable"');
+const font = document.fonts.load('400 14px "Manrope Variable"');
 Promise.race([font, new Promise((r) => setTimeout(r, 1500))]).catch(() => {}).then(() =>
   createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>));

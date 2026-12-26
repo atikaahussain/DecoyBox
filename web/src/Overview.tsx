@@ -1,141 +1,108 @@
-// The Overview page: what all stored scans add up to, so the important facts show at once.
-// Top strip: scans by verdict, blocked scans, decoys sent out, decoy files opened, hosts contacted.
-// Below: outbound paths, targeted decoys, scan duration and recent activity.
-// The overview is fetched during start-up, so the page draws once with its numbers counting up.
+// The dashboard, in order of importance: thefts caught first, then what was taken, then every result.
+// The large card names each package that sent a fake credential out, what it took and where it sent it.
+// Beside it, one bar per fake credential shows how often packages went for it.
 // Every figure comes from the scan history; nothing is estimated or invented.
+// Before the first scan, Welcome explains the sandbox instead of showing empty charts.
 import { useEffect, useState } from "react";
 import { api, type Overview as Data } from "./api";
-import { CountUp } from "./motion";
-import { Stamp, VERDICT, VERDICT_ORDER, plural, visible } from "./ui";
-import { Welcome } from "./Launcher";
-import { Decoys, Durations, useTip } from "./Charts";
-import { Paths } from "./Paths";
-import { WireGlyph, type WireState } from "./Tripwire";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress, ProgressLabel } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Notice, Retry } from "./states";
-
-const KIND_WIRE: Record<string, WireState> = { leak: "snapped", block: "snapped", warn: "disturbed", allow: "intact", inconclusive: "unset", error: "unset" };
-
-let last: Data | null = null;
-
-let lastFor = -1;
-
-export const preloadOverview = () => api.overview().then((d) => { last = d; return d; });
-
-let introPlayed = false;
+import { ToneIcon, decoyName, packageName, plural, visible, when } from "./ui";
 
 export function Overview({ refresh }: { refresh: number }) {
-  const [data, setData] = useState<Data | null>(last);
+  const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    const fresh = last && !attempt && (lastFor === -1 || lastFor === refresh);
-    lastFor = refresh;
-    if (fresh) return;
-    preloadOverview().then((d) => { setData(d); setError(""); }, (e: Error) => setError(e.message));
-  }, [refresh, attempt]);
+  useEffect(() => { api.overview().then((d) => { setData(d); setError(""); }, (e: Error) => setError(e.message)); }, [refresh, attempt]);
 
   if (error && !data) {
-    return <section className="panel"><Notice tone="error" title="The overview could not load" detail={error}
-      action={<Retry onClick={() => setAttempt((n) => n + 1)} />} /></section>;
+    return <Card><Notice tone="error" title="The dashboard could not load" detail={error} action={<Retry onClick={() => setAttempt((n) => n + 1)} />} /></Card>;
   }
-  if (!data) return null;
-  if (data.total === 0) return <Welcome />;
-  return <Dashboard data={data} />;
-}
-
-function Dashboard({ data }: { data: Data }) {
-  const [intro] = useState(() => !introPlayed);
-  useEffect(() => { introPlayed = true; }, []);
+  if (!data) return <div className="grid gap-4 lg:grid-cols-3"><Skeleton className="h-80 lg:col-span-2" /><Skeleton className="h-80" /></div>;
+  if (!data.total) return <Welcome />;
   return (
-    <div className={`ov-layout ${intro ? "intro" : ""}`}>
-      <Stats data={data} intro={intro} />
-      <div className="ov-row">
-        <Paths data={data} />
-        <Activity data={data} />
-      </div>
-      <div className="ov-row">
-        <Durations data={data} />
-        <Decoys data={data} />
-      </div>
+    <div className="grid gap-4 lg:grid-cols-3">
+      <Thefts data={data} />
+      <Targets data={data} />
     </div>
   );
 }
 
-function Stats({ data, intro }: { data: Data; intro: boolean }) {
-  const tip = useTip();
-  const blocked = data.verdicts.BLOCK ?? 0;
-  const planted = data.decoys.reduce((n, d) => n + d.planted, 0);
-  const sent = data.decoys.reduce((n, d) => n + d.sent, 0);
-  const filesPlanted = data.decoys.filter((d) => d.kind === "file").reduce((n, d) => n + d.planted, 0);
-  const opened = data.decoys.reduce((n, d) => n + d.opened, 0);
-  const segs = VERDICT_ORDER.filter((v) => data.verdicts[v]).map((v) => ({ v, n: data.verdicts[v]!, ...VERDICT[v] }));
-  const pct = (n: number, of: number) => (of ? Math.round((n / of) * 100) : 0);
-  const cells = [
-    { label: "Blocked", value: blocked, of: data.total, unit: "scans", tone: "red" },
-    { label: "Decoys sent out", value: sent, of: planted, unit: "planted", tone: "red" },
-    { label: "Decoy files opened", value: opened, of: filesPlanted, unit: "planted", tone: "amber" },
-    { label: "Hosts contacted", value: data.hosts.length, of: 0, unit: "", tone: "gray",
-      sub: data.hosts[0] && (data.hosts.length > 1 ? `${data.hosts[0].host} and ${data.hosts.length - 1} more` : data.hosts[0].host) },
-  ];
+function Thefts({ data }: { data: Data }) {
+  const caught = data.theft_total;
   return (
-    <section className="panel stats" aria-label="At a glance">
-      <div className="stat stat-primary">
-        <span className="caps">Scans</span>
-        <span className="stat-value"><CountUp value={data.total} animate={intro} /></span>
-        <div className="chart" ref={tip.ref}>
-          <div className="vbar" role="img" aria-label={segs.map((s) => `${s.label} ${s.n}`).join(", ")}>
-            {segs.map((s) => (
-              <span key={s.v} className={`vbar-seg tone-${s.tone}`} style={{ flexGrow: s.n }}
-                {...tip.bind(`${s.label}: ${plural(s.n, "scan")}, ${pct(s.n, data.total)}%`)} />
-            ))}
-          </div>
-          {tip.node}
-        </div>
-        <span className="stat-legend">
-          {segs.map((s) => <span key={s.v}><span className={`square tone-${s.tone}`} aria-hidden="true" />{s.n} {s.label.toLowerCase()}</span>)}
-        </span>
-      </div>
-      {cells.map((c) => (
-        <div key={c.label} className="stat">
-          <span className="caps">{c.label}</span>
-          <span className="stat-value">
-            <CountUp value={c.value} animate={intro} />
-            {c.of > 0 && <span className="stat-of">/ {c.of} {c.unit}</span>}
-          </span>
-          {"sub" in c && c.sub && <span className="stat-sub ident">{visible(c.sub)}</span>}
-        </div>
-      ))}
-    </section>
+    <Card className="lg:col-span-2">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-3 text-2xl font-semibold tracking-tight">
+          <ToneIcon tone={caught ? "bad" : "ok"} className="size-7" />
+          {caught ? `${plural(caught, "scan")} caught a theft` : "No theft seen so far"}
+        </CardTitle>
+        <CardDescription>
+          {caught ? `Out of ${plural(data.total, "scan")}. The credentials were fake, so nothing real was lost` : `None of the ${plural(data.total, "scan")} sent a fake credential out`}
+        </CardDescription>
+      </CardHeader>
+      {caught > 0 && (
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow><TableHead>Package</TableHead><TableHead>What it took</TableHead><TableHead className="hidden sm:table-cell">Sent to</TableHead><TableHead className="hidden text-right md:table-cell">When</TableHead></TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.thefts.map((t) => (
+                <TableRow key={t.scan_id} className="cursor-pointer" onClick={() => { location.hash = `#/scan/${t.scan_id}`; }}>
+                  <TableCell className="max-w-44 truncate font-medium"><a className="underline-offset-4 hover:underline" href={`#/scan/${t.scan_id}`}>{packageName(t.label)}</a></TableCell>
+                  <TableCell className="whitespace-normal"><span className="flex flex-wrap gap-1">{t.decoys.map((d) => <Badge key={d} variant="secondary">{decoyName(d)}</Badge>)}</span></TableCell>
+                  <TableCell className="hidden max-w-52 truncate text-muted-foreground sm:table-cell">{visible(t.hosts.join(", "))}</TableCell>
+                  <TableCell className="hidden text-right text-muted-foreground md:table-cell">{when(t.time)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          {caught > data.thefts.length && <p className="mt-3 text-muted-foreground">The latest {data.thefts.length} are shown</p>}
+        </CardContent>
+      )}
+    </Card>
   );
 }
 
-const seenActivity = new Set<string>();
-
-function Activity({ data }: { data: Data }) {
-  const items = data.activity.slice(0, 6).map((a) => ({ ...a, key: `${a.scan_id}:${a.time}:${a.text}` }));
-  const firstLoad = seenActivity.size === 0;
-  const fresh = new Set(firstLoad ? [] : items.filter((a) => !seenActivity.has(a.key)).map((a) => a.key));
-  useEffect(() => { items.forEach((a) => seenActivity.add(a.key)); });
+function Targets({ data }: { data: Data }) {
+  const hit = data.decoys.filter((d) => d.sent || d.opened);
+  const safe = data.decoys.filter((d) => !d.sent && !d.opened);
+  const most = Math.max(1, ...hit.map((d) => d.sent));
   return (
-    <section className="panel" aria-label="Recent activity">
-      <div className="panel-head">
-        <h2>Recent activity</h2>
-        <a className="panel-link" href="#/scans">All scans</a>
-      </div>
-      {items.length === 0 && <Notice title="No findings yet" detail="Finished scans appear here, newest first" />}
-      <ol className="activity">
-        {items.map((a) => (
-          <li key={a.key} className={fresh.has(a.key) ? "is-new" : ""}>
-            <a href={`#/scan/${a.scan_id}`}>
-              <WireGlyph state={KIND_WIRE[a.kind] ?? "unset"} />
-              <span className="act-body">
-                <span className={`act-text ${a.kind === "allow" ? "is-quiet" : ""}`}>{visible(a.text)}</span>
-                <span className="act-meta"><span className="ident">{visible(a.label)}</span><Stamp t={a.time} /></span>
-              </span>
-            </a>
-          </li>
+    <Card>
+      <CardHeader>
+        <CardTitle>What they went for</CardTitle>
+        <CardDescription>Times each fake credential was sent out</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {hit.map((d) => (
+          <Progress key={d.name} value={d.sent} max={most} className="gap-1.5 **:data-[slot=progress-indicator]:bg-bad">
+            <ProgressLabel className="min-w-0 flex-1 truncate font-normal">{decoyName(d.name)}</ProgressLabel>
+            <span className="font-medium">{d.sent}</span>
+          </Progress>
         ))}
-      </ol>
-    </section>
+        {!hit.length && <p className="text-muted-foreground">No fake credential has been touched</p>}
+        {hit.length > 0 && safe.length > 0 && <p className="text-muted-foreground">Never touched: {safe.map((d) => decoyName(d.name)).join(", ")}</p>}
+      </CardContent>
+    </Card>
+  );
+}
+
+function Welcome() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-xl">No scans yet</CardTitle>
+        <CardDescription className="max-w-2xl">Start a scan and DecoyBox installs the package inside a sealed Docker container, where the only credentials are fake. If the package takes one, you see which and where it was sent. The package never runs on your computer itself</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-wrap gap-1.5">
+        {["OPENAI_API_KEY", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "DATABASE_URL", "~/.aws/credentials", "~/.netrc", "~/.ssh/id_rsa"].map((d) => <Badge key={d} variant="secondary">{d}</Badge>)}
+      </CardContent>
+    </Card>
   );
 }

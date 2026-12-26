@@ -1,0 +1,82 @@
+/* The whole theme in one place: navy surfaces, cream for text and actions, one font. */
+/* Red (bad) only ever means theft or malware; form errors use amber, so nothing harmless looks like a threat. */
+/* The names below are the ones shadcn/ui components read, so every component picks them up. */
+/* The interface is dark only, so there is a single set of colours to keep right. */
+/* Everything else is Tailwind classes next to the markup they style. */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/manrope";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Manrope Variable", "Segoe UI", sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--background);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--secondary);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--warn);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --color-ok: var(--ok);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--foreground);
+  --color-sidebar-accent: var(--secondary);
+  --color-sidebar-accent-foreground: var(--foreground);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --background: #142030;
+  --sidebar: #101a27;
+  --card: #1a2a3a;
+  --popover: #203644;
+  --muted: #203644;
+  --secondary: #28404f;
+  --foreground: #f3e9df;
+  --muted-foreground: #a9bcc8;
+  --primary: #e9d8c8;
+  --ring: #e9d8c8;
+  --bad: #ff6b61;
+  --warn: #ffab2e;
+  --ok: #3ecf8a;
+  --border: rgba(134, 163, 179, 0.18);
+  --input: rgba(134, 163, 179, 0.34);
+  --radius: 8px;
+  color-scheme: dark;
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { @apply font-sans; scrollbar-gutter: stable; scrollbar-color: var(--input) transparent; }
+  body { @apply bg-background text-foreground text-sm tabular-nums antialiased; }
+  h1 { @apply text-2xl font-semibold tracking-tight text-balance; }
+  h2 { @apply text-base font-semibold; }
+  p { @apply text-pretty; }
+  button:not(:disabled), summary { cursor: pointer; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

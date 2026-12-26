@@ -1,30 +1,44 @@
-// The Sandbox pages: the scan form, live progress, the overview and the full scan table.
-// It loads the history, sandbox status and any running job, then draws them in one piece.
+// The Sandbox pages: the dashboard and the full list of scans, with the New scan button on both.
+// It loads the history, sandbox status and any running scan, then keeps them up to date.
 // A running scan is polled once a second; a finished one refreshes the history.
-// view decides what sits under the form: the overview or every scan in a table.
+// When Docker is not running, a notice points to the two tools that work without it.
 // In the hosted demo the same pages show recorded scans and nothing can be started.
 import { useCallback, useEffect, useState } from "react";
+import { InfoIcon } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { api, type Job, type ScanSummary, type Status } from "./api";
-import { ScanLauncher } from "./Launcher";
-import { Overview, preloadOverview } from "./Overview";
+import { NewScan } from "./Launcher";
+import { Overview } from "./Overview";
 import { Progress } from "./Progress";
 import { ScanTable } from "./ScanTable";
+import { PageHead } from "./ui";
 
 function typicalSeconds(scans: ScanSummary[] | null) {
   const times = (scans ?? []).filter((s) => s.verdict !== "ERROR" && s.seconds).map((s) => s.seconds!).sort((a, b) => a - b);
   return times.length ? Math.round(times[Math.floor(times.length / 2)]) : 20;
 }
 
-function statusOf(status: Status | null | undefined) {
-  if (status === undefined) return ["", "Checking sandbox"];
-  if (status === null) return ["is-down", "Server not reachable"];
-  if (status.demo) return ["", "Recorded scans"];
-  return status.sandbox ? ["is-ready", "Sandbox ready"] : ["", "Sandbox offline"];
+const LINK = "underline underline-offset-4 hover:text-foreground";
+
+function Offline({ status }: { status: Status }) {
+  return (
+    <Alert className="mb-4 px-4 py-3">
+      <InfoIcon />
+      <AlertTitle>{status.demo ? "These scans were recorded earlier" : "New scans need Docker, which is not ready"}</AlertTitle>
+      <AlertDescription>
+        <p>
+          {status.demo
+            ? <><a className={LINK} href="https://github.com/atikaahussain/DecoyBox#getting-started" target="_blank" rel="noreferrer">Run DecoyBox on your computer</a> to scan a package yourself. </>
+            : "Start Docker and build the decoybox-sandbox image. "}
+          Without Docker you can still <a className={LINK} href="#/">check packages</a> and <a className={LINK} href="#/compare">compare releases</a>
+        </p>
+      </AlertDescription>
+    </Alert>
+  );
 }
 
 export function Sandbox({ view }: { view: "overview" | "scans" }) {
   const [status, setStatus] = useState<Status | null | undefined>(undefined);
-  const [ready, setReady] = useState(false);
   const [scans, setScans] = useState<ScanSummary[] | null>(null);
   const [loadError, setLoadError] = useState("");
   const [job, setJob] = useState<Job | null>(null);
@@ -33,9 +47,9 @@ export function Sandbox({ view }: { view: "overview" | "scans" }) {
 
   useEffect(() => {
     const loadStatus = () => api.status().then(setStatus, () => setStatus(null));
-    const boot = Promise.allSettled([loadScans(), loadStatus(), preloadOverview(),
-      api.job().then((j) => setJob(j?.state === "running" ? j : null))]);
-    Promise.race([boot, new Promise((r) => setTimeout(r, 2500))]).then(() => setReady(true));
+    loadScans();
+    loadStatus();
+    api.job().then((j) => setJob(j?.state === "running" ? j : null), () => {});
     const t = setInterval(loadStatus, 20000);
     return () => clearInterval(t);
   }, [loadScans]);
@@ -51,22 +65,19 @@ export function Sandbox({ view }: { view: "overview" | "scans" }) {
     return () => clearInterval(t);
   }, [job?.state, job?.id, loadScans]);
 
-  if (!ready) return null;
-  const [tone, label] = statusOf(status);
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1>{view === "overview" ? "Sandbox" : "All scans"}</h1>
-          <p className="dim">Runs a Python package in a sealed container full of fake credentials, and watches for theft</p>
-          <span className={`sandbox ${tone}`}><span className="sandbox-dot" aria-hidden="true" />{label}</span>
-        </div>
-        <ScanLauncher busy={job?.state === "running"} status={status} onStarted={setJob} />
-      </div>
+      <PageHead title={view === "overview" ? "Dashboard" : "All scans"}
+        text="Each scan runs a Python package among fake credentials and watches what it does with them">
+        {!status?.demo && <NewScan busy={job?.state === "running"} status={status} onStarted={setJob} />}
+      </PageHead>
+      {status && !status.sandbox && <Offline status={status} />}
       {job && <Progress job={job} typical={typicalSeconds(scans)} onDismiss={() => setJob(null)} />}
-      {view === "overview"
-        ? <Overview refresh={scans?.length ?? 0} />
-        : <ScanTable scans={scans} loadError={loadError} job={job} onRetry={loadScans} />}
+      <div className="space-y-4">
+        {view === "overview" && <Overview refresh={scans?.length ?? 0} />}
+        {(view === "scans" || loadError || !!scans?.length) &&
+          <ScanTable scans={scans} loadError={loadError} onRetry={loadScans} recent={view === "overview"} />}
+      </div>
     </>
   );
 }

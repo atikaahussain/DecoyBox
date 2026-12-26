@@ -1,42 +1,32 @@
-// The scan form at the top of each page: a PyPI package and version, or a built-in test sample.
-// Input is checked here for quick feedback; a rejected field shakes and turns amber.
+// The New scan button and its dialog: a package from PyPI, or one of the built-in test samples.
+// Input is checked here for quick feedback, with the message next to the field it belongs to.
 // The server checks the same rules again, because browser checks alone are not security.
-// The progress panel appears at once, before the server even answers.
-// Welcome is the message shown on the overview before any scan exists.
-import { useRef, useState, type FormEvent } from "react";
+// The dialog closes at once and the progress card takes over, before the server even answers.
+// If the server refuses, the dialog opens again and says why.
+import { useState, type FormEvent } from "react";
+import { PlusIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, type Job, type Status } from "./api";
-import { Icon } from "./ui";
 
 const NAME = /^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,98}[A-Za-z0-9])?$/;
-
 const VERSION = /^[A-Za-z0-9][A-Za-z0-9.+!_-]{0,63}$/;
+type Body = { name: string; version: string } | { sample: string };
 
-const WARN_ICON = "M8 1.8 15 14H1zM8 6.5V10M8 11.8v.4";
-
-const SHAKE = ["none", "translateX(-6px)", "translateX(6px)", "translateX(-4px)", "translateX(3px)", "none"].map((transform) => ({ transform }));
-
-export function ScanLauncher({ busy, status, onStarted }: { busy: boolean; status: Status | null | undefined; onStarted: (j: Job | null) => void }) {
+export function NewScan({ busy, status, onStarted }: { busy: boolean; status: Status | null | undefined; onStarted: (j: Job | null) => void }) {
+  const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [version, setVersion] = useState("");
   const [sample, setSample] = useState("direct");
-  const [error, setError] = useState("");
-  const [invalid, setInvalid] = useState<"name" | "version" | null>(null);
-  const nameRef = useRef<HTMLInputElement>(null);
-  const versionRef = useRef<HTMLInputElement>(null);
+  const [errors, setErrors] = useState<{ name?: string; version?: string; server?: string }>({});
 
-  function reject(field: "name" | "version", message: string) {
-    setInvalid(field);
-    setError(message);
-    const el = (field === "name" ? nameRef : versionRef).current;
-    el?.focus();
-    if (el && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.parentElement?.animate(SHAKE, { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-    }
-  }
-
-  function start(body: { name: string; version: string } | { sample: string }) {
-    setError("");
-    setInvalid(null);
+  function start(body: Body) {
+    setErrors({});
+    setOpen(false);
     const isSample = "sample" in body;
     onStarted({
       id: "pending", name: isSample ? body.sample : body.name, version: isSample ? "0.1" : body.version,
@@ -44,77 +34,66 @@ export function ScanLauncher({ busy, status, onStarted }: { busy: boolean; statu
       finished: null, scan_id: null, verdict: null, error: null,
     });
     api.start(body).then(onStarted, (e: Error) => {
-      setError(e.message);
+      setErrors({ server: e.message });
+      setOpen(true);
       api.job().then(onStarted, () => onStarted(null));
     });
   }
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (!NAME.test(name.trim())) return reject("name", "Enter a package name, such as requests");
-    if (!VERSION.test(version.trim())) return reject("version", "Enter an exact version, such as 2.32.3");
+    const found = {
+      name: NAME.test(name.trim()) ? undefined : "Enter a package name, such as requests",
+      version: VERSION.test(version.trim()) ? undefined : "Enter an exact version, such as 2.32.3",
+    };
+    if (found.name || found.version) return setErrors(found);
     start({ name: name.trim(), version: version.trim() });
   }
 
-  if (status?.demo) {
-    return <p className="demo-note">These scans were recorded earlier. <a href="https://github.com/atikaahussain/DecoyBox#getting-started" target="_blank" rel="noreferrer">Run DecoyBox on your computer</a> to scan any package</p>;
-  }
   return (
-    <div className="launcher-wrap">
-      <form className="launcher" onSubmit={submit} noValidate>
-        <div className="command">
-          <label className={`command-field ${invalid === "name" ? "is-invalid" : ""}`}>
-            <span>Package</span>
-            <input ref={nameRef} value={name} placeholder="requests"
-              onChange={(e) => { setName(e.target.value); setInvalid(null); }}
-              maxLength={100} autoComplete="off" spellCheck={false} aria-invalid={invalid === "name"} />
-          </label>
-          <label className={`command-field command-version ${invalid === "version" ? "is-invalid" : ""}`}>
-            <span>Version</span>
-            <input ref={versionRef} value={version} placeholder="2.32.3"
-              onChange={(e) => { setVersion(e.target.value); setInvalid(null); }}
-              maxLength={64} autoComplete="off" spellCheck={false} aria-invalid={invalid === "version"} />
-          </label>
-          <button className="btn btn-primary" disabled={busy}>Analyse</button>
-        </div>
-        {!!status?.samples.length && (
-          <div className="command">
-            <label className="command-field command-sample">
-              <span>Sample</span>
-              <span className="select-wrap">
-                <select value={sample} onChange={(e) => setSample(e.target.value)}>
-                  {status.samples.map((s) => <option key={s}>{s}</option>)}
-                </select>
-                <Icon path="M4 6l4 4 4-4" size={14} />
-              </span>
-            </label>
-            <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => start({ sample })}>Run</button>
-          </div>
-        )}
-      </form>
-      {error && <p className="form-error" role="alert"><Icon path={WARN_ICON} />{error}</p>}
-      {status && !status.sandbox && (
-        <p className="form-error" role="status"><Icon path={WARN_ICON} />Start Docker and build the decoybox-sandbox image first</p>
-      )}
-    </div>
-  );
-}
-
-export function Welcome() {
-  return (
-    <section className="panel welcome">
-      <h2>No scans yet</h2>
-      <p>
-        Analyse a package from PyPI, or run a test sample. DecoyBox installs and imports it inside a sealed Docker
-        container, plants fake credentials where real ones usually live, and records whether the package opens or sends
-        any of them. The package's code never runs on this machine.
-      </p>
-      <dl className="planted">
-        <dt>Planted in the environment</dt>
-        <dd className="ident">OPENAI_API_KEY, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, DATABASE_URL</dd>
-        <dt>Planted as files</dt>
-        <dd className="ident">~/.aws/credentials, ~/.netrc, ~/.ssh/id_rsa</dd>
-      </dl>
-    </section>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={<Button size="lg" disabled={busy || !status?.sandbox} />}><PlusIcon data-icon="inline-start" />{busy ? "Scan running" : "New scan"}</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>New scan</DialogTitle>
+          <DialogDescription>Takes about 20 seconds. The package runs in a sealed container, not on your computer itself</DialogDescription>
+        </DialogHeader>
+        {errors.server && <FieldError>{errors.server}</FieldError>}
+        <Tabs defaultValue="package">
+          <TabsList className="mb-3 w-full"><TabsTrigger value="package">From PyPI</TabsTrigger><TabsTrigger value="sample">Test sample</TabsTrigger></TabsList>
+          <TabsContent value="package">
+            <form onSubmit={submit} noValidate>
+              <FieldGroup>
+                <Field data-invalid={!!errors.name}>
+                  <FieldLabel htmlFor="scan-name">Package</FieldLabel>
+                  <Input id="scan-name" autoFocus value={name} placeholder="requests" maxLength={100} autoComplete="off" spellCheck={false} aria-invalid={!!errors.name}
+                    onChange={(e) => { setName(e.target.value); setErrors({}); }} />
+                  {errors.name && <FieldError>{errors.name}</FieldError>}
+                </Field>
+                <Field data-invalid={!!errors.version}>
+                  <FieldLabel htmlFor="scan-version">Version</FieldLabel>
+                  <Input id="scan-version" value={version} placeholder="2.32.3" maxLength={64} autoComplete="off" spellCheck={false} aria-invalid={!!errors.version}
+                    onChange={(e) => { setVersion(e.target.value); setErrors({}); }} />
+                  {errors.version && <FieldError>{errors.version}</FieldError>}
+                </Field>
+                <Button type="submit" size="lg">Start scan</Button>
+              </FieldGroup>
+            </form>
+          </TabsContent>
+          <TabsContent value="sample">
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="scan-sample">Sample</FieldLabel>
+                <NativeSelect id="scan-sample" className="w-full" value={sample} onChange={(e) => setSample(e.target.value)}>
+                  {status?.samples.map((s) => <NativeSelectOption key={s} value={s}>{s}</NativeSelectOption>)}
+                </NativeSelect>
+                <FieldDescription>Harmless packages that copy the tricks real stealers use, so you can see a detection</FieldDescription>
+              </Field>
+              <Button size="lg" onClick={() => start({ sample })}>Run sample</Button>
+            </FieldGroup>
+          </TabsContent>
+        </Tabs>
+      </DialogContent>
+    </Dialog>
   );
 }

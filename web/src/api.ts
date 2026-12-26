@@ -78,10 +78,8 @@ export type Overview = {
   total: number;
   verdicts: Partial<Record<Verdict, number>>;
   decoys: { name: string; kind: "env" | "file"; planted: number; opened: number; sent: number }[];
-  hosts: { host: string; requests: number; leaks: number }[];
-  paths: { label: string; host: string; requests: number; leaks: number }[];
-  timeline: { id: number; time: number; verdict: Verdict; seconds: number | null; label: string }[];
-  activity: { scan_id: number; time: number; kind: string; label: string; text: string }[];
+  thefts: { scan_id: number; time: number; label: string; decoys: string[]; hosts: string[] }[];
+  theft_total: number;
 };
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {

@@ -1,6 +1,6 @@
 # Continuous integration: runs on every push and pull request to main.
 # python job: installs requirements and runs the full test suite (no Docker needed).
-# web job: type-checks and builds both the live dashboard and the read-only demo.
+# web job: tests the instant check, then type-checks and builds both the live dashboard and the read-only demo.
 # A red check here means something broke; nothing is deployed from this workflow.
 # The Vercel demo is built separately by Vercel from vercel.json.
 name: CI
@@ -35,5 +35,6 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - run: npm run build:demo

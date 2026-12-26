@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:demo": "tsc --noEmit && vite build --mode demo",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test tests/check.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",

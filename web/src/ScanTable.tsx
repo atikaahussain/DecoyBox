@@ -1,15 +1,16 @@
 // The Scans page: every stored scan in one table, newest first.
-// Verdict filters and the top-bar search narrow the rows instantly, without a server call.
+// Verdict filters and the search box (press /) narrow the rows instantly, without a server call.
 // Each row shows the verdict, package, version, a short evidence summary, duration and time.
 // Pointing at a row starts loading its report, so opening it feels instant.
 // Rows are grouped under a day heading, newest first; a finished scan's row flashes once.
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { Job, ScanSummary, Verdict } from "./api";
-import { VERDICT, VerdictMark, clock, day, plural, secs, visible } from "./ui";
+import { Icon, VERDICT, VerdictMark, clock, day, plural, secs, visible } from "./ui";
 import { useSlider } from "./motion";
 import { loadScan } from "./Report";
 import { Notice, Retry } from "./states";
 
+const SEARCH = "M7 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM10.5 10.5l3 3";
 const FILTERS: ("ALL" | Verdict)[] = ["ALL", "BLOCK", "WARN", "ALLOW", "INCONCLUSIVE", "ERROR"];
 function evidence(s: ScanSummary) {
   if (s.verdict === "ERROR") return <span className="dim">{s.error ?? "Analysis failed"}</span>;
@@ -22,9 +23,20 @@ function evidence(s: ScanSummary) {
   return <span className="evidence">{parts.map(([t, c], i) => <span key={i} className={c}>{t}</span>)}</span>;
 }
 
-export function ScanTable({ scans, loadError, query, job, onRetry }: {
-  scans: ScanSummary[] | null; loadError: string; query: string; job: Job | null; onRetry: () => void;
+export function ScanTable({ scans, loadError, job, onRetry }: {
+  scans: ScanSummary[] | null; loadError: string; job: Job | null; onRetry: () => void;
 }) {
+  const [query, setQuery] = useState("");
+  const box = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || ["INPUT", "TEXTAREA", "SELECT"].includes((e.target as HTMLElement).tagName)) return;
+      e.preventDefault();
+      box.current?.focus();
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, []);
   const [filter, setFilter] = useState<"ALL" | Verdict>("ALL");
   const count = (f: "ALL" | Verdict) => (f === "ALL" ? scans?.length : scans?.filter((s) => s.verdict === f).length) ?? 0;
   const filters = FILTERS.filter((f) => f === "ALL" || f === filter || count(f) > 0);
@@ -45,6 +57,12 @@ export function ScanTable({ scans, loadError, query, job, onRetry }: {
             </button>
           ))}
         </div>
+        <label className="search">
+          <Icon path={SEARCH} />
+          <input ref={box} type="search" value={query} placeholder="Search scans" aria-label="Search scans" spellCheck={false}
+            onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery("")} />
+          {!query && <kbd aria-hidden="true">/</kbd>}
+        </label>
         {q && <span className="note">{plural(shown.length, "match", "matches")} for “{query.trim()}”</span>}
       </div>
       {loadError ? (

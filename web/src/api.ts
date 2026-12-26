@@ -1,7 +1,7 @@
 // Types for everything the server sends, and one small function per API call.
 // call() always sends JSON and turns any server error into a readable message.
 // A network failure becomes: Cannot reach the DecoyBox API. Is the server running?
-// The browser only ever talks to its own server (/api/...), never to anything else.
+// This file only talks to its own server (/api/...); public registries are used in check/sources.ts.
 // Field names match the Python side exactly (see decoybox/web.py and views.py).
 import { demoApi } from "./demo";
 

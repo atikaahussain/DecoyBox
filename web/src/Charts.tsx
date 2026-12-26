@@ -80,7 +80,7 @@ export function Durations({ data }: { data: Data }) {
     <section className="panel" aria-label="Scan duration">
       <div className="panel-head">
         <h2>Scan duration</h2>
-        {pts.length > 0 && <span className="note">Slowest <span className="tone-red strong">{pts[slow].seconds!.toFixed(1)} s</span>, {visible(pts[slow].label)}</span>}
+        {pts.length > 0 && <span className="note">Slowest <span className="strong">{pts[slow].seconds!.toFixed(1)} s</span>, {visible(pts[slow].label)}</span>}
       </div>
       {pts.length === 0 ? <Notice title="No timed scans yet" detail="Each finished scan adds a point here" /> : (
       <div className="chart" ref={tip.ref}>
@@ -94,7 +94,7 @@ export function Durations({ data }: { data: Data }) {
             ))}
             {pts.map((p, i) => <line key={p.id} x1={x(i)} x2={x(i)} y1={H - B} y2={y(p.seconds!)} className="drop" />)}
             {line && <>
-              <path d={`${line} L${xy[xy.length - 1][0]} ${H - B} L${xy[0][0]} ${H - B} Z`} fill="var(--color-surface)" fillOpacity="0.4" />
+              <path d={`${line} L${xy[xy.length - 1][0]} ${H - B} L${xy[0][0]} ${H - B} Z`} fill="var(--surface-2)" fillOpacity="0.4" />
               <path d={line} className="wave" pathLength={1} />
             </>}
             {pts.length > 0 && <>

@@ -57,7 +57,7 @@ export function ScanLauncher({ busy, status, onStarted }: { busy: boolean; statu
   }
 
   if (status?.demo) {
-    return <p className="demo-note">Read-only demo of real scan results. Scanning runs locally with Docker</p>;
+    return <p className="demo-note">These scans were recorded earlier. <a href="https://github.com/atikaahussain/DecoyBox#getting-started" target="_blank" rel="noreferrer">Run DecoyBox on your computer</a> to scan any package</p>;
   }
   return (
     <div className="launcher-wrap">

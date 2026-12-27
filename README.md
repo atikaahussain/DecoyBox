@@ -1,171 +1,113 @@
-<img src="docs/logo.svg" width="72" alt="DecoyBox logo">
+<img src="docs/logo.svg" width="56" alt="DecoyBox logo">
 
 # DecoyBox
 
-Checks Python and npm packages for known malware, invented names and risky new releases, before you install them.
+DecoyBox helps you decide whether to install a Python or npm package. Check public advisories, compare what changed between releases, or investigate what a Python package did during a local sandbox run.
 
 [![CI](https://github.com/atikaahussain/DecoyBox/actions/workflows/ci.yml/badge.svg)](https://github.com/atikaahussain/DecoyBox/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.12%2B-3776AB)
-![Node](https://img.shields.io/badge/node-20%2B-339933)
-![Docker](https://img.shields.io/badge/docker-optional-2496ED)
 
-In 2026, trusted packages such as axios, lightning, agent-framework and pymilvus were hijacked to steal credentials, and AI assistants keep suggesting package names that do not exist. DecoyBox answers one question before you run an install command: is this safe enough to go ahead?
+[Try the demo](#try-the-demo) · [Run locally](#run-locally) · [How it works](#how-it-works) · [Tests and evaluation](#tests-and-evaluation)
 
-It has three tools, and two of them need nothing but a browser:
+## What you can do
 
-| | Check | Compare | Sandbox |
-|---|---|---|---|
-| What it does | Looks packages up in public records | Reads two releases and shows what the new one can do that the old one could not | Runs one package among fake credentials and watches for theft |
-| Covers | PyPI and npm, a whole project at once | PyPI and npm, one package at a time | PyPI, one version at a time |
-| Needs | A browser | A browser | Docker |
-| Takes | Seconds | Seconds, longer for large packages | About 16 s |
+| Tool | Use it to | Runs in |
+| --- | --- | --- |
+| **Check packages** | Check package names, install commands, manifests, and lockfiles for known malware, reported vulnerabilities, and risky releases. | Browser · PyPI and npm |
+| **Compare releases** | See changed files and review new behavior such as install scripts, credential access, or network calls. | Browser · PyPI and npm |
+| **Sandbox** | Run one Python release with fake credentials and inspect its verdict, network attempts, and code findings. | Local Docker container · PyPI |
+| **Stay safe** | Set a minimum release age in npm, pip, uv, or pnpm and find steps to take after a bad install. | Browser |
 
-## Check
+## Try the demo
 
-Paste a `requirements.txt`, `pyproject.toml`, `uv.lock`, `poetry.lock`, `package.json` or `package-lock.json`, or an install command such as `pip install` or `npm install`.
+The demo includes recorded sandbox scans. It only needs Node.js 22.18 or later.
 
-| Result | Meaning |
-|---|---|
-| Do not install | This exact version is reported as malware |
-| Look first | The name does not exist or is almost identical to a popular one, the release is under 7 days old or withdrawn, or it has known vulnerabilities |
-| Not checked | A source could not be reached, so nothing is claimed |
-| No known problem | Nothing on record. This is not proof of safety |
-
-Where it can, it suggests a version that is over a week old with no malware report. Malware and vulnerability records come from [OSV.dev](https://osv.dev), release dates from PyPI and npm. The lookups run in your browser: only package names and versions are sent, and the pasted file never leaves it.
-
-## Compare
-
-Most attacks arrive as an update to a package you already trust. Type a name and Compare downloads the newest release and the one before it, checks both against the registry's checksum, and reads them in the browser. Nothing is installed or run.
-
-It points out, with the exact new lines:
-
-- new dependencies, install scripts, start-up hooks and compiled files
-- code that now reads places where credentials are kept, or builds code while running
-- network access, other programs or environment variables, when the older release had none
-
-The Stay safe page shows how to set a 7-day waiting period in npm, pip, uv and pnpm, and what to do after installing a bad version.
-
-A plain-language overview of the project is in [`docs/report.html`](docs/report.html). Download it and open it in a browser.
-
-## How the sandbox works
-
-1. **Download.** The package is fetched straight from PyPI and checked against its published SHA-256. It never runs on your machine.
-2. **Static scan.** The source is read, not executed, and checked for risky combinations such as network access next to credential names or `exec`.
-3. **Plant decoys.** Seven fake credentials are created for each run: four environment variables and three files such as `~/.aws/credentials`. Each value is random and traceable.
-4. **Sandbox run.** The package is installed and imported in a container with no internet access and no extra privileges. All web traffic goes to a tripwire proxy that logs it, and `strace` records every file the package opens.
-5. **Detect.** Captured requests are searched for the decoys, including URL-encoded, base64 and hex forms.
-6. **Verdict.** The result and its reasons are saved to a local SQLite history.
-
-| Verdict | Meaning |
-|---|---|
-| Blocked | A decoy credential left the sandbox |
-| Suspicious | A decoy file was opened, a request was made, or the static scan flagged the code |
-| Clean | Nothing suspicious was observed. This is not proof of safety |
-| Inconclusive | The package did not install or import |
-
-## Requirements
-
-- Python 3.12 or later
-- Node.js 20 or later (for the dashboard)
-- Docker, for the sandbox only. On Windows, use Docker Desktop with WSL2
-
-## Getting started
-
-```bash
-python -m pip install -r requirements.txt
-docker build -t decoybox-sandbox -f docker/Dockerfile .   # sandbox only
+```sh
+npm --prefix web ci
+npm --prefix web run dev -- --mode demo
 ```
 
-### Dashboard
+Open [DecoyBox](http://127.0.0.1:5173/). For a short walkthrough:
 
-```bash
-cd web && npm install && npm run build && cd ..
+1. Open [All scans](http://127.0.0.1:5173/#/scans) and select **Blocked**.
+2. Open [scan #9](http://127.0.0.1:5173/#/scan/9). The verdict explains why the sandbox flagged the run. **Credentials** shows that the same fake credential was transmitted twice, and **Network** shows the corresponding requests.
+3. Use the **All scans** breadcrumb to return to the list. The verdict filter, search, and sort are preserved.
+
+![Recorded DecoyBox report showing a blocked verdict, key findings, and the fake credential's two transmissions](docs/blocked-scan.jpg)
+
+## Run locally
+
+You’ll need Python 3.12+ and Node.js 22.18+. Add Docker if you want to run new sandbox scans. On Windows, use Docker Desktop with WSL 2.
+
+From the repository root, with a Python virtual environment active:
+
+```sh
+python -m pip install -r requirements.txt
+npm --prefix web ci
+npm --prefix web run build
 python -m uvicorn decoybox.web:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000. **Check packages** is the front page, **Compare releases** sits next to it, and **Dashboard** and **All scans** hold the sandbox results.
+Open [the local app](http://127.0.0.1:8000/). To enable **New scan**, build the sandbox image from the repository root while Docker is running:
 
-For frontend development, keep the server running and use `npm run dev` inside `web/`.
+```sh
+docker build -t decoybox-sandbox -f docker/Dockerfile .
+```
 
-### Command line
+You can also scan a Python release from the command line:
 
-```bash
+```sh
 python -m decoybox.cli --name six --version 1.16.0
-python -m decoybox.cli --file samples/dist/direct-0.1.tar.gz
 ```
 
-## Hosting it
+### Frontend development and hosting
 
-The demo build is a static site that needs no server or Docker. Check, Compare and Stay safe work fully; the dashboard shows recorded scans.
+- **Live development** — Run the Python API on port 8000 and `npm --prefix web run dev`. Vite forwards API requests to the local server.
+- **Static hosting** — Run `npm --prefix web run build:demo` and serve `web/dist`. The repository includes [Vercel configuration](vercel.json) for this build. Demo mode uses recorded scans, and the browser-based Check and Compare tools still query their public sources.
 
-```bash
-python scripts/export_demo.py     # export the local scan history to web/src/demo.json
-cd web && npm run build:demo      # static site in web/dist
+## How it works
+
+**Check packages** parses the input in your browser. The manifest stays there, and lookups use package details from the input. It combines registry metadata with [OSV](https://osv.dev/) records and shows warnings for issues such as lookalike names, newly published releases, or known vulnerabilities. A lockfile includes the exact versions it records.
+
+**Compare releases** downloads the two selected distributions, verifies them against checksums published by the registry, and reads them in the browser. Findings link back to the changed lines where available. The comparison does not install or run the packages.
+
+**Sandbox** downloads a selected Python distribution and checks it against the registry checksum. DecoyBox inspects the source, then installs and imports the package in a container with fake credentials. It records file access and traffic routed through its proxy, looks for transmitted decoy values, and stores the report in local SQLite history.
+
+| Sandbox verdict | What it means |
+| --- | --- |
+| **Blocked** | The scan detected a fake credential in a captured outbound request. |
+| **Suspicious** | The scan observed another signal, such as a credential file read, a network attempt, or flagged code. |
+| **Clean** | The scan observed no suspicious activity during the run. |
+| **Inconclusive** | The package could not be installed or imported. |
+| **Failed** | The scan itself did not complete. |
+
+## Limits and safe use
+
+A clean scan or an empty advisory result is **not proof that a package is safe**.
+
+- **Check** depends on registry metadata and reported issues. For large inputs, it checks name and release details for the first 150 packages and looks up malware reports across the full list.
+- **Compare** examines package contents. Obfuscated or compiled behavior can escape the checks, and unavailable or oversized releases can’t be compared.
+- **Sandbox** exercises install and import paths without installing dependencies. It can miss delayed behavior, traffic outside the HTTP proxy, and transformed decoy values. It does not decrypt HTTPS.
+- The local server is intended for loopback use. Treat Docker as one layer of isolation and use the recorded demo or the project's built-in test samples for walkthroughs.
+
+## Tests and evaluation
+
+```sh
+python -m pytest -q
+npm --prefix web test
+npm --prefix web run build
+npm --prefix web run build:demo
 ```
 
-To host it on Vercel, import the repository. `vercel.json` already sets the build command, output folder and security headers.
+These checks run without Docker. A separate 16-run evaluation detected transmitted decoys in **6 of 8 simulated theft samples**. The static scan flagged **7 of 8**, and all **8 comparison packages** received a clean verdict in those runs. Mean runtime was **16.3 seconds**. The sample is small and describes those runs only. [Evaluation data](results.csv) · [Project report](docs/report.html)
 
-## Testing
+## Repository structure
 
-```bash
-python -m pytest -q          # sandbox engine and API, no Docker needed
-npm --prefix web test        # Check and Compare, no network needed; Node.js 22.18 or later
-python -m tests.evaluate     # real sandbox runs; needs Docker and internet
-```
-
-`samples/build.py` builds nine harmless packages that imitate real stealing techniques. They only act inside the sandbox, and they send data to a reserved `.test` domain that does not exist.
-
-## Results
-
-Sixteen sandbox runs, from `results.csv`:
-
-| Measure | Result |
-|---|---|
-| Attack samples caught sending a secret | 6 of 8 |
-| Popular PyPI packages wrongly flagged | 0 of 8 |
-| Attack samples flagged by the static scan | 7 of 8 |
-| Average time per scan | 16 s |
-
-The two attacks that are not caught use a reversed secret and a far-future date trigger. They are included on purpose to show the method's limits, and both are still marked Suspicious.
-
-## Project structure
-
-```
-decoybox/   analysis engine and dashboard API
-docker/     sandbox image and in-container runner
-web/        React dashboard, built on shadcn/ui components (web/src/components/ui)
-samples/    harmless test packages
-tests/      unit tests, API tests and the evaluation
-docs/       project report and logo
-scripts/    demo data export and popular-name list
-```
-
-## Security
-
-- The dashboard only listens on `127.0.0.1`, rejects requests from other origins, and sends a strict Content-Security-Policy.
-- The page can only contact its own server, PyPI, its file host, npm and OSV.dev.
-- Captured data is always shown as plain text, never rendered as HTML.
-- Downloads are capped at 50 MB, and leftover sandbox containers are removed when the server starts.
-
-## Limitations
-
-**Check**
-
-- It only knows what has been reported. A new attack shows as a recent release at most.
-- Malware reports can be wrong, so every finding links to its record.
-- It checks the packages you paste. Paste a lock file to include their dependencies. Names and dates are checked for the first 150 packages, malware reports for all.
-
-**Compare**
-
-- It searches text, so code that hides its purpose well enough can get past it.
-- Compiled files cannot be read, and in minified files only abilities new to the package are reported.
-- Releases over 25 MB are refused, and so are versions the registry has already removed.
-
-**Sandbox**
-
-- HTTPS contents are not decrypted. Only the destination is logged.
-- Only traffic that goes through the HTTP proxy is captured. Raw sockets and DNS are not.
-- Reading an environment variable is not observable, only sending its value.
-- Dependencies are not installed, and only import is exercised.
-- Reversed, encrypted or split secrets, date triggers and sandbox detection can evade it.
-- Docker is not a perfect security boundary. Do not test real malware outside a virtual machine.
+| Path | Purpose |
+| --- | --- |
+| [`decoybox/`](decoybox/) | Analysis engine, CLI, and FastAPI server |
+| [`docker/`](docker/) | Sandbox image and container runner |
+| [`web/`](web/) | React UI, browser-based Check and Compare, and recorded demo data |
+| [`samples/`](samples/) | Built-in fixtures for testing detection |
+| [`tests/`](tests/) | Python tests and sandbox evaluation |
+| [`scripts/`](scripts/) | Demo export and supporting scripts |
+| [`docs/`](docs/) | Project report and documentation assets |

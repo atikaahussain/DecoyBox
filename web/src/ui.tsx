@@ -3,11 +3,11 @@
 // visible() makes hidden or direction-changing characters in captured data readable as codes.
 // PageHead is the title row of every page, so titles, help text and actions always line up.
 // One home for formatters (times, durations, plurals), the logo and the copy button.
-import { useEffect, useState, type ReactNode } from "react";
-import { CheckIcon, CircleCheckIcon, CircleMinusIcon, CopyIcon, LockIcon, OctagonXIcon, TriangleAlertIcon } from "lucide-react";
+import { type ReactNode } from "react";
+import { CircleCheckIcon, CircleMinusIcon, OctagonXIcon, TriangleAlertIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import type { Verdict } from "./api";
+export { Copy } from "@/components/ui/feedback";
+import type { ScanSummary, Verdict } from "./api";
 
 export type Tone = "bad" | "warn" | "ok" | "off";
 export const VERDICT: Record<Verdict, { label: string; tone: Tone; meaning: string }> = {
@@ -33,17 +33,29 @@ export function Tag({ tone, children }: { tone: Tone; children: ReactNode }) {
   return <Badge className={`${FILL[tone]} ${INK[tone]}`}><Icon data-icon="inline-start" aria-hidden="true" />{children}</Badge>;
 }
 
+export function StatusLabel({ tone, children }: { tone: Tone; children: ReactNode }) {
+  return <span className={`inline-flex items-center gap-2 font-semibold ${INK[tone]}`}>
+    <span aria-hidden className="size-2 shrink-0 rounded-full bg-current" />{children}
+  </span>;
+}
+
 export const VerdictTag = ({ verdict }: { verdict: Verdict }) => {
   const v = VERDICT[verdict] ?? VERDICT.ERROR;
   return <Tag tone={v.tone}>{v.label}</Tag>;
 };
 
-export function PageHead({ title, text, children }: { title: ReactNode; text?: ReactNode; children?: ReactNode }) {
+type PageHeadProps = {
+  title: ReactNode;
+  text?: ReactNode;
+  children?: ReactNode;
+};
+
+export function PageHead({ title, text, children }: PageHeadProps) {
   return (
-    <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
-      <div className="max-w-2xl min-w-0 space-y-2">
+    <header className="relative mb-7 flex flex-wrap items-center justify-between gap-4">
+      <div className="min-w-0 max-w-2xl space-y-2.5">
         <h1 className="break-words">{title}</h1>
-        {text && <div className="text-[0.9375rem] leading-relaxed text-muted-foreground">{text}</div>}
+        {text && <div className="text-[0.9375rem] leading-relaxed text-muted-foreground lg:text-base">{text}</div>}
       </div>
       {children}
     </header>
@@ -51,7 +63,7 @@ export function PageHead({ title, text, children }: { title: ReactNode; text?: R
 }
 
 export const Privacy = ({ children, ...props }: { id?: string; children: ReactNode }) => (
-  <p className="mt-4 flex gap-2.5 text-muted-foreground" {...props}><LockIcon className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden="true" /><span>{children}</span></p>
+  <p className="mt-3 text-xs leading-relaxed text-muted-foreground" {...props}>{children}</p>
 );
 
 export function Mark({ className = "size-5" }: { className?: string }) {
@@ -78,23 +90,33 @@ export const when = format({ month: "short", day: "numeric", hour: "2-digit", mi
 export const plural = (n: number, word: string, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
 export const secs = (s?: number | null) => (s == null ? "–" : `${s.toFixed(1)} s`);
 
+export function scanEvidence(scan: ScanSummary) {
+  if (scan.verdict === "ERROR") return visible(scan.error || "The scan failed");
+  const parts = [
+    scan.leaks && plural(scan.leaks, "credential transmission"),
+    scan.reads && plural(scan.reads, "credential file read"),
+    scan.requests && plural(scan.requests, "network request"),
+    scan.static_flagged && "suspicious code",
+  ].filter(Boolean);
+  const text = parts.join(" · ");
+  if (!text) {
+    if (scan.verdict === "INCONCLUSIVE") return "Package did not run";
+    return scan.verdict === "ALLOW" ? "Nothing suspicious" : "See report";
+  }
+  return text[0].toUpperCase() + text.slice(1);
+}
+
 export const packageName = (s: string) => visible(s.replace(/^(.+?)-(\d[^-]*?)(-.*)?(\.tar\.gz|\.whl|\.zip)$/, "$1 $2"));
 
 const DECOYS: Record<string, string> = { aws_file_secret: "AWS credentials file", netrc_password: ".netrc password", ssh_key: "SSH private key" };
 export const decoyName = (name: string) => DECOYS[name] ?? name;
 
-export function Copy({ text, label = "Copy", iconOnly = false }: { text: string; label?: string; iconOnly?: boolean }) {
-  const [state, setState] = useState<"" | "Copied" | "Copy failed">("");
-  useEffect(() => {
-    if (!state) return;
-    const t = setTimeout(() => setState(""), 1600);
-    return () => clearTimeout(t);
-  }, [state]);
+export function SectionHeading({ title, action, children }: { title: ReactNode; action?: ReactNode; children?: ReactNode }) {
   return (
-    <Button type="button" variant={iconOnly ? "ghost" : "secondary"} size={iconOnly ? "icon-sm" : "sm"} aria-label={state || label}
-      onClick={() => navigator.clipboard.writeText(text).then(() => setState("Copied"), () => setState("Copy failed"))}>
-      {state === "Copied" ? <CheckIcon data-icon="inline-start" /> : <CopyIcon data-icon="inline-start" />}
-      {!iconOnly && <span aria-live="polite">{state || label}</span>}
-    </Button>
+    <header className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <h2 className="min-w-0 text-lg font-semibold tracking-tight sm:text-xl">{title}</h2>
+      {action}
+      {children && <div className="w-full text-sm leading-relaxed text-muted-foreground">{children}</div>}
+    </header>
   );
 }

@@ -85,13 +85,16 @@ export type Overview = {
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(path, { ...init, headers: { "Content-Type": "application/json" } });
+    res = await fetch(path, { signal: AbortSignal.timeout(20000), ...init, headers: { "Content-Type": "application/json" } });
   } catch {
     throw new Error("Cannot reach the DecoyBox API. Check that the server is running");
   }
-  const body = await res.json().catch(() => null);
+  const body = await res.json().catch(() => undefined);
   if (!res.ok) {
     throw new Error(typeof body?.detail === "string" ? body.detail : `Request failed with HTTP ${res.status}`);
+  }
+  if (body === undefined || (body === null && path !== "/api/jobs/current")) {
+    throw new Error("Invalid response from DecoyBox. Check the API server and try again.");
   }
   return body as T;
 }

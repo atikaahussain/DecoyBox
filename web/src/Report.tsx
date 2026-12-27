@@ -4,17 +4,16 @@
 // Download JSON gives the full record, including request bodies.
 // Older scans may lack some records; the page says so instead of guessing.
 import { useEffect, useState, type ReactNode } from "react";
-import { DownloadIcon } from "lucide-react";
+import { Toast } from "@base-ui/react/toast";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DEMO, api, type Scan } from "./api";
 import { Ledger, Static } from "./Evidence";
 import { Network } from "./Network";
-import { Notice } from "./states";
-import { INK, PageHead, ToneIcon, VERDICT, packageName, secs, visible, when } from "./ui";
+import { Notice, Retry } from "./states";
+import { PageHead, StatusLabel, VERDICT, packageName, secs, visible, when } from "./ui";
 
 const STAGE_NAMES: Record<string, string> = { download: "download", static: "code reading", sandbox: "sandbox run", detect: "detection" };
 const SOURCE = { sample: "Test sample", pypi: "PyPI", file: "Local file" };
@@ -28,89 +27,118 @@ export function loadScan(id: number) {
   return pending.get(id)!;
 }
 
-export function Report({ id }: { id: number }) {
+export function Report({ id, historyQuery }: { id: number; historyQuery: string }) {
+  const historyLink = "#/scans" + (historyQuery ? "?" + historyQuery : "");
   const [scan, setScan] = useState<Scan | null>(() => loaded.get(id) ?? null);
   const [error, setError] = useState("");
-  useEffect(() => { loadScan(id).then(setScan, (e: Error) => setError(e.message)); }, [id]);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    loadScan(id).then(s => { if (active) setScan(s); }, (e: Error) => { if (active) setError(e.message); });
+    return () => { active = false; };
+  }, [id, attempt]);
 
   return (
     <>
-      <Breadcrumb className="mb-4">
+      <Breadcrumb className="mb-3">
         <BreadcrumbList>
-          <BreadcrumbItem><BreadcrumbLink href="#/scans">All scans</BreadcrumbLink></BreadcrumbItem>
+          <BreadcrumbItem><BreadcrumbLink href={historyLink} className="underline-offset-4 hover:underline">All scans</BreadcrumbLink></BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem><BreadcrumbPage>Scan {id}</BreadcrumbPage></BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
-      {error ? <Card><Notice tone="error" title={`Scan ${id} could not open`} detail={error} action={<a className={buttonVariants({ variant: "secondary" })} href="#/scans">All scans</a>} /></Card>
-        : scan ? <Body scan={scan} /> : <Skeleton className="h-96" />}
+      {error ? <Notice plain tone="error" title={`Scan ${id} could not open`} detail={error} action={<Retry onClick={() => { setError(""); setAttempt(n => n + 1); }} />} />
+        : scan ? <Body scan={scan} /> : <Skeleton className="h-96" role="status" aria-label="Loading report" />}
     </>
   );
 }
 
 function Body({ scan }: { scan: Scan }) {
+  const notifications = Toast.useToastManager();
   const failed = scan.verdict === "ERROR";
-  const facts = [when(scan.time), scan.source ? SOURCE[scan.source] : "", scan.seconds && `took ${secs(scan.seconds)}`, visible(scan.package)].filter(Boolean);
+  const facts = [when(scan.time), scan.source && SOURCE[scan.source], scan.seconds != null && secs(scan.seconds)].filter(Boolean);
+  const touched = new Set([...(scan.leaks ?? []), ...(scan.reads ?? [])].map(event => event.decoy_id)).size;
+  const hasEvidence = !failed || touched > 0 || Boolean(scan.events?.length || scan.static?.findings.length || scan.status?.errors);
+  let firstTab = "decoys";
+  if (!touched) {
+    if (scan.static?.flagged) firstTab = "code";
+    else if (scan.events?.length) firstTab = "network";
+    else if (failed && scan.status?.errors) firstTab = "output";
+    else if (scan.static?.findings.length) firstTab = "code";
+  }
   return (
     <>
-      <PageHead title={<>{packageName(scan.name ?? scan.package)} {scan.version && <span className="text-muted-foreground">{visible(scan.version)}</span>}</>} text={facts.join(", ")}>
-        <a className={buttonVariants({ variant: "secondary" })} download={`decoybox-scan-${scan.id}.json`}
+      <PageHead title={<>{packageName(scan.name ?? scan.package)} {scan.name && scan.version && <span className="text-muted-foreground">{visible(scan.version)}</span>}</>} text={facts.join(" · ")}>
+        <a onClick={() => notifications.add({ id: "download", title: "JSON download requested" })}
+          className={buttonVariants({ variant: "secondary" })} download={`decoybox-scan-${scan.id}.json`}
           href={DEMO ? `data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(scan, null, 2))}` : `/api/scans/${scan.id}/download`}>
-          <DownloadIcon data-icon="inline-start" />Download JSON
+          Download JSON
         </a>
       </PageHead>
       <Verdict scan={scan} />
-      {!failed && (
-        <Tabs defaultValue="decoys" className="mt-6 gap-4">
-          <div className="max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
-            <TabsList>
-              <TabsTrigger value="decoys" className="px-3">Fake credentials</TabsTrigger>
-              <TabsTrigger value="network" className="px-3">Network <span className="text-muted-foreground">{scan.events?.length ?? 0}</span></TabsTrigger>
+      {hasEvidence && (
+        <section className="mt-6" aria-labelledby="evidence-heading">
+          <h2 id="evidence-heading" className="mb-2.5">Evidence</h2>
+          <Tabs defaultValue={firstTab} className="gap-2.5 wrap-anywhere">
+            <TabsList wrap aria-label="Scan evidence">
+              <TabsTrigger value="decoys" className="px-3">Credentials <span className="text-muted-foreground">{scan.decoys || scan.leaks || scan.reads ? touched : "—"}</span></TabsTrigger>
+              <TabsTrigger value="network" className="px-3">Network <span className="text-muted-foreground">{scan.events?.length ?? "—"}</span></TabsTrigger>
               {scan.static && <TabsTrigger value="code" className="px-3">Code <span className="text-muted-foreground">{scan.static.findings.length}</span></TabsTrigger>}
               {scan.status?.errors && <TabsTrigger value="output" className="px-3">Output</TabsTrigger>}
               <TabsTrigger value="limits" className="px-3">Limits</TabsTrigger>
             </TabsList>
-          </div>
-          <Panel value="decoys"><Ledger scan={scan} /></Panel>
-          <Panel value="network"><Network scan={scan} /></Panel>
-          <Panel value="code"><Static scan={scan} /></Panel>
-          <Panel value="output"><pre className="overflow-x-auto text-xs whitespace-pre-wrap">{visible(scan.status?.errors ?? "")}</pre></Panel>
-          <Panel value="limits"><Limits wait={scan.wait} /></Panel>
-        </Tabs>
+            <Panel value="decoys"><Ledger scan={scan} /></Panel>
+            <Panel value="network"><Network scan={scan} /></Panel>
+            {scan.static && <Panel value="code"><Static scan={scan} /></Panel>}
+            {scan.status?.errors && <Panel value="output"><pre className="overflow-x-auto text-xs wrap-anywhere whitespace-pre-wrap">{visible(scan.status.errors)}</pre></Panel>}
+            <Panel value="limits">
+              <p className="mb-3">Scanned file <code className="ml-1 text-xs">{visible(scan.package)}</code></p>
+              <Limits wait={scan.wait} />
+            </Panel>
+          </Tabs>
+        </section>
       )}
     </>
   );
 }
 
 const Panel = ({ value, children }: { value: string; children: ReactNode }) => (
-  <TabsContent value={value}><Card><CardContent>{children}</CardContent></Card></TabsContent>
+  <TabsContent value={value} className="min-w-0 border-t pt-3 focus-visible:outline-2 focus-visible:outline-ring">{children}</TabsContent>
 );
 
 function Verdict({ scan }: { scan: Scan }) {
   const v = VERDICT[scan.verdict] ?? VERDICT.ERROR;
-  const level = { block: "bad", warn: "warn", info: "off" } as const;
+  const failed = scan.verdict === "ERROR";
+  const reasons = scan.reasons ?? [];
+  const markers = { block: "marker:text-bad", warn: "marker:text-warn", info: "marker:text-muted-foreground" };
+  const hasDetail = failed || reasons.length > 0 || Boolean(scan.status && !(scan.status.installed && scan.status.imported));
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className={`flex items-center gap-3 text-2xl tracking-[-0.02em] ${INK[v.tone]}`}><ToneIcon tone={v.tone} className="size-8" />{v.label}</CardTitle>
-        <CardDescription className="text-foreground">{v.meaning}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        {scan.verdict === "ERROR" ? (
+    <section aria-label="Scan verdict" className={`grid gap-x-8 gap-y-4 wrap-anywhere border-y py-4 ${hasDetail ? "lg:grid-cols-[minmax(12rem,1fr)_minmax(0,2fr)]" : ""}`}>
+      <div>
+        <h2 className="text-2xl tracking-tight"><StatusLabel tone={v.tone}>{v.label}</StatusLabel></h2>
+        {(scan.verdict !== "ALLOW" || !reasons.length) && <p className="mt-1 text-sm text-muted-foreground">{v.meaning}.</p>}
+      </div>
+      {hasDetail && <div className="space-y-2">
+        <h3 className="text-xs font-medium text-muted-foreground">{failed ? "Failure details" : "Key findings"}</h3>
+        {failed ? (
           <>
-            <p>{visible(scan.error ?? "")}</p>
-            {scan.failed_stage && <p className="text-muted-foreground">Stopped during the {STAGE_NAMES[scan.failed_stage] ?? scan.failed_stage} stage</p>}
+            <p>{scan.error ? visible(scan.error) : "No error details were recorded."}</p>
+            {scan.failed_stage && <p className="text-muted-foreground">Stopped during the {visible(STAGE_NAMES[scan.failed_stage] ?? scan.failed_stage)} stage</p>}
           </>
-        ) : scan.reasons ? (
-          <ul className="space-y-2">
-            {scan.reasons.map((r, i) => <li key={i} className="flex gap-2"><ToneIcon tone={level[r.level]} className="mt-0.5 size-4" />{visible(r.text)}</li>)}
+        ) : reasons.length ? (
+          <ul className="list-disc space-y-1 pl-4 marker:text-muted-foreground">
+            {reasons.map((reason, i) => (
+              <li key={i} className={`${markers[reason.level]} ${reason.level === "info" ? "text-muted-foreground" : "font-medium"}`}>
+                {visible(reason.text)}
+              </li>
+            ))}
           </ul>
-        ) : <p className="text-muted-foreground">The reasons were not recorded for this older scan</p>}
+        ) : null}
         {scan.status && !(scan.status.installed && scan.status.imported) && (
           <p className="text-warn">{scan.status.installed ? "The package installed but could not be imported" : "The package could not be installed"}</p>
         )}
-      </CardContent>
-    </Card>
+      </div>}
+    </section>
   );
 }
 

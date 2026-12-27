@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { judge, lookalike, type Facts } from "../src/check/judge.ts";
-import { parse } from "../src/check/parse.ts";
+import { parse, shareQuery } from "../src/check/parse.ts";
 import { runCheck } from "../src/check/run.ts";
 import { compare, newest, satisfies } from "../src/check/versions.ts";
 
@@ -102,4 +102,13 @@ test("a failed source never looks clean", async (t) => {
   assert.equal(up[1].better, "1.0");
   osvUp = false;
   assert.deepEqual((await runCheck(deps, () => {})).map((r) => r.verdict), ["INCONCLUSIVE", "INCONCLUSIVE", "INCONCLUSIVE"]);
+});
+
+test("report links contain only replayable dependencies with their registry", () => {
+  const { deps } = parse("axios\n@scope/tool@^1.0.0\npip install six==1.16.0 # private notes\n--index-url https://private.example", "npm");
+  const query = shareQuery(deps);
+  assert.equal(query, "npm install axios\nnpm install @scope/tool@^1.0.0\npip install six==1.16.0");
+  assert.deepEqual(parse(query, "PyPI").deps, deps);
+  assert.equal(shareQuery(parse('{"dependencies":{"foo":">=1 <3"}}', "npm").deps), null);
+  assert.equal(shareQuery([]), null);
 });

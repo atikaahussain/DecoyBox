@@ -10,13 +10,13 @@ import { Card } from "@/components/ui/card";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { visible } from "./ui";
 
-export function Notice({ title, detail, tone = "empty", action }: {
-  title: string; detail?: string; tone?: "empty" | "error"; action?: ReactNode;
+export function Notice({ title, detail, tone = "empty", action, plain = false }: {
+  title: string; detail?: string; tone?: "empty" | "error"; action?: ReactNode; plain?: boolean;
 }) {
   return (
-    <Empty role={tone === "error" ? "alert" : undefined}>
-      <EmptyHeader>
-        <EmptyMedia variant="icon">{tone === "error" ? <TriangleAlertIcon className="text-warn" /> : <InboxIcon />}</EmptyMedia>
+    <Empty role={tone === "error" ? "alert" : undefined} className={plain ? "items-start px-0 py-4 text-left" : undefined}>
+      <EmptyHeader className={plain ? "max-w-full items-start gap-1" : undefined}>
+        {!plain && <EmptyMedia variant="icon">{tone === "error" ? <TriangleAlertIcon className="text-warn" /> : <InboxIcon />}</EmptyMedia>}
         <EmptyTitle>{title}</EmptyTitle>
         {detail && <EmptyDescription>{visible(detail)}</EmptyDescription>}
       </EmptyHeader>

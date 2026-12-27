@@ -3,6 +3,7 @@
 // Registry details cover the first 150 packages; the malware list always covers every package.
 // Where a package has a problem, it looks for a release at least 7 days old with a cleaner record.
 // The list of popular names (known.json) loads only when a check starts.
+import known from "./known.json" with { type: "json" };
 import { COOLDOWN, DAY, judge, lookalike, type Result } from "./judge.ts";
 import type { Dep } from "./parse.ts";
 import { advisories, lookup, type Listing } from "./sources.ts";
@@ -46,7 +47,6 @@ function candidates(row: Row, result: Result, now: number) {
 }
 
 export async function runCheck(deps: Dep[], onDone: (finished: number) => void): Promise<Result[]> {
-  const { default: known } = await import("./known.json", { with: { type: "json" } });
   const now = Date.now();
   const rows: Row[] = deps.map((dep) => ({ dep, version: dep.version, listing: undefined, problem: "" }));
   const total = Math.min(deps.length, DETAIL_LIMIT);

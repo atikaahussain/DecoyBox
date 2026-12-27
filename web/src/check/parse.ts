@@ -122,3 +122,21 @@ export function parse(text: string, fallback: Eco): Parsed {
   });
   return { deps, skipped: found.skipped };
 }
+
+// Build a replayable query from parsed dependencies only. Never share a raw manifest,
+// comments, skipped URLs or specs that would change meaning as install commands.
+export function shareQuery(deps: Dep[]): string | null {
+  if (!deps.length || deps.length > 150) return null;
+  const commands: string[] = [];
+  for (const { eco, name, spec } of deps) {
+    if (eco === "npm" && !/^[\w.~^+*-]*$/.test(spec)) return null;
+    commands.push(eco === "npm" ? `npm install ${name}${spec ? "@" + spec : ""}` : `pip install ${name}${spec}`);
+  }
+  const query = commands.join("\n");
+  if (query.length > 2000) return null;
+  const replay = parse(query, "PyPI");
+  if (replay.skipped.length || replay.deps.length !== deps.length || replay.deps.some((d, i) =>
+    d.eco !== deps[i].eco || d.name !== deps[i].name || d.spec !== deps[i].spec || d.version !== deps[i].version
+  )) return null;
+  return query;
+}

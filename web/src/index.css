@@ -1,19 +1,20 @@
-/* The whole theme in one place: navy surfaces, cream for text and actions, one font. */
-/* Red (bad) only ever means theft or malware; form errors use amber, so nothing harmless looks like a threat. */
+/* Verdicts use semantic colors. Brand icons retain their original colors. */
 /* The names below are the ones shadcn/ui components read, so every component picks them up. */
 /* The interface is dark only, so there is a single set of colours to keep right. */
 /* Everything else is Tailwind classes next to the markup they style. */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Manrope Variable", "Segoe UI", sans-serif;
+  --font-sans: "Geist Variable", "Segoe UI", sans-serif;
   --font-heading: var(--font-sans);
-  --font-mono: var(--font-sans);
+  --font-mono: "Geist Mono Variable", Consolas, monospace;
+  --color-editor: var(--editor);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -44,39 +45,49 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: 18px;
+  --radius-xl: 10px;
   --text-xs: 13px;
   --text-xs--line-height: 1.45;
 }
 
 :root {
-  --background: #111c2a;
-  --sidebar: #0c1520;
-  --card: #192736;
-  --popover: #1f303e;
-  --muted: #22333f;
-  --secondary: #2a3e4c;
-  --foreground: #f3e9df;
-  --muted-foreground: #a9bcc8;
-  --primary: #e9d8c8;
-  --ring: #e9d8c8;
-  --bad: #ff6b61;
-  --warn: #ffab2e;
-  --ok: #3ecf8a;
-  --border: rgba(243, 233, 223, 0.09);
-  --input: rgba(243, 233, 223, 0.2);
-  --radius: 10px;
+  --background: #111214;
+  --sidebar: #151619;
+  --editor: #131417;
+  --card: #1a1c20;
+  --popover: #222429;
+  --muted: #24262b;
+  --secondary: #2c2e34;
+  --foreground: #f2f2f3;
+  --muted-foreground: #a6a8af;
+  --primary: #6ddce8;
+  --ring: var(--primary);
+  --bad: #ff5f69;
+  --warn: #ffcc42;
+  --ok: #53e6a3;
+  --border: rgb(220 224 234 / 12%);
+  --input: rgb(220 224 234 / 24%);
+  --radius: 8px;
   color-scheme: dark;
 }
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  html { @apply font-sans; scrollbar-gutter: stable; scrollbar-color: var(--input) transparent; }
+  html { @apply font-sans scroll-pt-20 md:scroll-pt-4; scrollbar-gutter: stable; scrollbar-color: var(--input) transparent; }
   body { @apply bg-background text-foreground text-sm tabular-nums antialiased; }
-  h1 { @apply text-[1.75rem] leading-tight font-semibold tracking-[-0.022em] text-balance md:text-[2rem]; }
+  h1 { @apply text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance lg:text-[2.5rem]; }
   h2 { @apply text-[1.0625rem] font-semibold tracking-[-0.01em]; }
+  a:focus-visible { @apply rounded-sm outline-2 outline-offset-4 outline-ring; }
+  ::selection { @apply bg-primary/30 text-foreground; }
   p { @apply text-pretty; }
   button:not(:disabled), summary { cursor: pointer; }
+}
+
+@layer components {
+  .app-surface {
+    background-image: radial-gradient(ellipse 34rem 18rem at 97% -3rem, color-mix(in srgb, var(--primary) 12%, transparent), transparent 100%);
+    background-repeat: no-repeat;
+  }
 }
 
 @media (prefers-contrast: more) {
@@ -85,10 +96,12 @@
 
 @media (pointer: coarse) {
   [data-slot="button"], [data-slot="dialog-trigger"], [data-slot="sidebar-menu-button"], [data-slot="native-select"], [data-slot="input-group"], [data-slot="input"] { min-height: 44px; }
-  [data-slot="tabs-list"] { height: 44px !important; }
-  [data-slot="input-group-control"], [data-slot="native-select"], [data-slot="input"] { font-size: 16px; }
+  [data-slot="sidebar-trigger"] { min-width: 44px; min-height: 44px; }
+  [data-slot="tabs-trigger"] { min-height: 44px; }
+  [data-slot="tabs-list"] { min-height: 50px; }
+  [data-slot="input-group-control"], [data-slot="native-select"], [data-slot="input"], textarea { font-size: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-delay: 0s !important; transition-duration: 0.01ms !important; }
 }

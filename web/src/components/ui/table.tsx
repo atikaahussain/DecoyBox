@@ -54,7 +54,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b [&>td]:transition-colors [&>td]:duration-150 [&.cursor-pointer:hover>td]:bg-muted/60 [&.cursor-pointer:active>td]:bg-muted [&>td:first-child]:rounded-l-lg [&>td:last-child]:rounded-r-lg",
+        "border-b [&>td]:transition-colors [&>td]:duration-150 [&.cursor-pointer:hover>td]:bg-muted/60 [&.cursor-pointer:focus-within>td]:bg-muted/60 [&.cursor-pointer:active>td]:bg-muted [&>td:first-child]:rounded-l-lg [&>td:last-child]:rounded-r-lg",
         className
       )}
       {...props}
@@ -67,7 +67,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-9 px-2 first:pl-3 last:pr-3 text-left align-middle text-xs font-medium whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
+        "h-9 px-2 first:pl-3 last:pr-3 text-left align-middle font-mono text-[11px] font-medium tracking-wider uppercase whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -80,7 +80,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "h-11 px-2 py-2.5 align-middle first:pl-3 last:pr-3 whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "h-13 px-2 py-3 align-middle first:pl-3 last:pr-3 whitespace-nowrap [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
